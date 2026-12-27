@@ -1,0 +1,4 @@
+[
+  { "name": "Manager", "phone": "9000000001", "pin": "1234", "role": "head" },
+  { "name": "Employee", "phone": "9000000002", "pin": "1234", "role": "bro" }
+]

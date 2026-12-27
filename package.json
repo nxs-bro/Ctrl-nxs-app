@@ -1,0 +1,21 @@
+{
+  "name": "ctrl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "test": "node test.js",
+    "test:online": "node test.js online",
+    "try:online": "node google/fake.js"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}
