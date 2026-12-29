@@ -32,7 +32,7 @@ async function act(btn, fn, done) {
 const icon = {
   home: '<path d="M3 5h18v4H3zM3 11h11v4H3zM3 17h7v4H3z"/>', raw: '<path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>', review: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
   work: '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6 20 18M8 16.4 20 6"/>', done: '<path d="m4 12 5 6L20 6"/>', users: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.400.8 3.500 2.800 3.500 5.500"/>',
-  task: '<path d="M10 6h11M10 12h11M10 18h11M3 6l1.500 1.500L7 5M3 12l1.500 1.500L7 11M3 18l1.500 1.500L7 17"/>', next: '<path d="m10 6 6 6-6 6"/>', more: '<path d="m8 10 4 4 4-4"/>', back: '<path d="m14 6-6 6 6 6"/>', send: '<path d="M12 20V5M5 11.500 12 4.500l7 7" stroke-width="2.600"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', bell: '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', pause: '<path d="M7 4v16M17 4v16" stroke-width="4"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1.500-1.500"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>', burger: '<path d="M4 7h16M4 12h16M4 17h16"/>', power: '<path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>', todo: '<circle cx="12" cy="12" r="8.500"/>', twice: '<path d="m2 13 4 4L15 7M11 16l1.500 1.500L22 7"/>', again: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>', down: '<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>', film: '<path d="M4 5h16v14H4zM10 9v6l5-3z"/>',
+  task: '<path d="M3 6h6.500l2 2.500H21V19H3z"/>', gear: '<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/>', next: '<path d="m10 6 6 6-6 6"/>', more: '<path d="m8 10 4 4 4-4"/>', back: '<path d="m14 6-6 6 6 6"/>', send: '<path d="M12 20V5M5 11.500 12 4.500l7 7" stroke-width="2.600"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', bell: '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', pause: '<path d="M7 4v16M17 4v16" stroke-width="4"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1.500-1.500"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>', burger: '<path d="M4 7h16M4 12h16M4 17h16"/>', power: '<path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>', todo: '<circle cx="12" cy="12" r="8.500"/>', twice: '<path d="m2 13 4 4L15 7M11 16l1.500 1.500L22 7"/>', again: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>', down: '<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>', film: '<path d="M4 5h16v14H4zM10 9v6l5-3z"/>',
 };
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[n]}</svg>`;
 
@@ -43,7 +43,7 @@ const dayText = d => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', m
 const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : dayText(t); };
 const today = () => new Date().toLocaleDateString('en-CA');
 const isLate = v => v.deadline && v.deadline < today() && !['approved', 'posted'].includes(v.status);
-const status = v => `<span class="pill ${v.status}">${STATUS[v.status]}${['review', 'changes', 'approved'].includes(v.status) && v.version ? ` V${v.version}` : ''}</span>`;
+const status = v => `<span class="pill ${v.status}">${STATUS[v.status]}${['review', 'changes', 'approved', 'posted'].includes(v.status) && v.version ? ` V${v.version}` : ''}</span>`;
 // After a step, show the status tracker again.
 const toTop = () => setTimeout(() => scrollTo({ top: 0, behavior: 'smooth' }), 400);
 const many = (n, one) => `${n} ${one}${n > 1 ? 's' : ''}`;
@@ -89,7 +89,7 @@ function menu(from, title, items) {
   d.addEventListener('close', () => d.remove());
   d.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { d.close(); items[b.dataset.i].go(); } else if (e.target === d) d.close(); });
   d.showModal();
-  if (matchMedia('(min-width: 641px)').matches && !from.matches('.burger')) {
+  if (matchMedia('(min-width: 641px)').matches ) {
     const a = from.getBoundingClientRect(), up = a.bottom + 6 + d.offsetHeight > innerHeight;
     d.style.cssText = `inset:auto;margin:0;left:${Math.max(8, a.right - d.offsetWidth)}px;top:${up ? Math.max(8, a.top - 6 - d.offsetHeight) : a.bottom + 6}px`;
   }
@@ -226,17 +226,15 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 
 /* ---------- shell ---------- */
 const NAV = {
-  head: [['', 'review', 'Projects'], ['tasks', 'task', 'Tasks'], ['raw', 'raw', 'Raw videos'], ['dashboard', 'home', 'Dashboard'], ['users', 'users', 'Users']],
-  bro: [['', 'review', 'Projects'], ['tasks', 'task', 'Tasks'], ['raw', 'raw', 'Raw videos']],
+  head: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos'], ['dashboard', 'home', 'Dashboard'], ['users', 'users', 'Users']],
+  bro: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos']],
 };
 const path = () => location.hash.replace(/^#\/?/, '').split('/');
 function shell() {
   const mine = `<a class="mine" href="#/profile" data-p="profile">${face(me.name, me.id, me.role)}<span>Profile</span></a>`;
   const bell = `<button class="bell" aria-label="Notifications" data-bell>${svg('bell')}<b hidden></b></button>`;
-  app.innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a><nav>${NAV[me.role].map(([p, i, t]) => `<a href="#/${p}" data-p="${p}">${svg(i)}<span>${t}</span></a>`).join('')}${me.role === 'head' ? `<button type="button" class="burger" aria-haspopup="menu">${svg('burger')}<span>Menu</span></button>` : ''}${mine}</nav><div class="low">${mine}${bell}</div></aside>
+  app.innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a><nav>${NAV[me.role].map(([p, i, t]) => `<a href="#/${p}" data-p="${p}">${svg(i)}<span>${t}</span></a>`).join('')}${me.role === 'head' ? `<a class="burger" href="#/settings" data-p="settings">${svg('gear')}<span>Settings</span></a>` : ''}${mine}</nav><div class="low">${mine}${bell}</div></aside>
     <header class="appbar"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a>${bell}</header><main id="main"></main></div>`;
-  const to = (p, icon, text) => ({ icon, text, on: path()[0] === p, go: () => { location.hash = `#/${p}`; } });
-  $('.burger')?.addEventListener('click', e => menu(e.currentTarget, 'Menu', [to('dashboard', 'home', 'Dashboard'), to('users', 'users', 'Users')]));
 }
 const top_ = (title, extra = '') => `<header class="top"><h1>${esc(title)}</h1>${extra}</header>`;
 document.addEventListener('click', e => {
@@ -261,10 +259,9 @@ async function render() {
   if (!$('.shell')) shell();
   const [p, id] = path();
   const head = me.role === 'head';
-  const make = p === 'v' ? videoPage(id) : p === 'raw' ? rawPage() : p === 'tasks' ? (id ? taskPage(id) : tasksPage()) : p === 'profile' ? profilePage() : head && p === 'dashboard' ? dashboard() : head && p === 'users' ? (id ? userPage(Number(id)) : usersPage()) : projectsPage(p === 'p' ? id : '');
-  const here = p === 'v' ? null : ['raw', 'tasks', 'dashboard', 'users', 'profile'].includes(p) ? p : '';
-  $$('.side a[data-p]').forEach(a => a.dataset.p === here ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  $('.burger')?.classList.toggle('on', ['dashboard', 'users'].includes(here));
+  const make = p === 'v' ? videoPage(id) : p === 'raw' ? rawPage() : p === 'tasks' ? (id ? taskPage(id) : tasksPage()) : p === 'profile' ? profilePage() : head && p === 'settings' ? settingsPage() : head && p === 'dashboard' ? dashboard() : head && p === 'users' ? (id ? userPage(Number(id)) : usersPage()) : projectsPage(p === 'p' ? id : '');
+  const here = p === 'v' ? null : ['raw', 'tasks', 'settings', 'dashboard', 'users', 'profile'].includes(p) ? p : '';
+  $$('.side a[data-p]').forEach(a => a.dataset.p === here || (a.dataset.p === 'settings' && ['dashboard', 'users'].includes(here)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   page = make; scrollTo(0, 0);
   await refresh(); if (page === make) scrollTo(0, 0);
 }
@@ -314,6 +311,12 @@ const accountRow = a => `<button type="button" class="acct ${a.role}" data-to="$
 async function switchTo(id) {
   if (busy) return toast('Wait for the upload', true);
   if (await act(null, () => api('POST', '/api/switch', { id }))) { location.hash = '#/'; location.reload(); }
+}
+// On a phone, Users and Dashboard live under Settings. A computer shows both in the side bar.
+const upTo = `<a class="up" href="#/settings">${svg('back')}<span>Settings</span></a>`;
+function settingsPage() {
+  const row = (p, i, t) => `<div class="vid user"><span class="ic">${svg(i)}</span><div><div class="t"><a class="open" href="#/${p}">${t}</a></div></div><div class="end">${svg('next')}</div></div>`;
+  return { async load() { $('#main').innerHTML = top_('Settings') + `<section class="hold plainlist">${row('users', 'users', 'Users')}${row('dashboard', 'home', 'Dashboard')}</section>`; } };
 }
 function profilePage() {
   return { async load() {
@@ -379,12 +382,40 @@ function wireRaw(root) {
 // The one thing this person should do next with a project, or nothing if it is someone else's turn.
 const nextStep = v => me.role === 'head'
   ? { review: `Review V${v.version}`, approved: !v.got_at ? 'Download' : !v.insta_at ? 'Upload on Instagram' : 'Add Instagram link' }[v.status]
-  : { changes: v.open_notes ? `Fix ${many(v.open_notes, 'change')}` : `Upload V${v.version + 1}` }[v.status];
+  : { editing: v.own ? 'Upload V1' : '', changes: v.open_notes ? `Fix ${many(v.open_notes, 'change')}` : `Upload V${v.version + 1}` }[v.status];
 const STAGES = ['review', 'changes', 'approved', 'posted'];
 const track = (v, big) => { const at = STAGES.indexOf(v.status); return at < 0 ? '' : `<ol class="track ${big ? 'big' : ''}" aria-label="${STATUS[v.status]}">${STAGES.map((k, i) =>
   `<li class="${i < at ? 'past' : i === at ? `cur ${k}` : ''}" ${i === at ? 'aria-current="step"' : ''}>${big ? { review: 'Review', changes: 'Changes', approved: 'Approved', posted: 'Instagram' }[k] : ''}</li>`).join('')}</ol>`; };
-const videoRow = v => `<a class="row" href="#/v/${v.id}">${thumb(v)}<div><div class="t">${esc(v.title)}</div>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v)])}</div><div class="end">${status(v)}</div></a>`;
-const card = v => `<a class="card" href="#/v/${v.id}">${thumb(v)}<div>${status(v)}<h3>${esc(v.title)}</h3>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v)])}<span class="btn">${nextStep(v)}</span></div></a>`;
+// Every project carries its own menu; the lists remember what they showed.
+const seen = new Map();
+const vdots = v => { seen.set(v.id, v); return dots(`Options for ${v.title}`, `data-vm="${v.id}"`); };
+const finished = v => ['approved', 'posted'].includes(v.status);
+const alone = v => v.hidden ? '<span class="got no">No manager yet</span>' : '';
+document.addEventListener('click', e => { const b = e.target.closest('[data-vm]'); if (b) projectMenu(b, seen.get(Number(b.dataset.vm))); });
+function projectMenu(from, v) {
+  const gone = async () => { await api('DELETE', `/api/videos/${v.id}`); toast('Deleted'); if (path()[0] === 'v') location.hash = '#/'; };
+  const del = { icon: 'bin', text: 'Delete project', bad: true, go: () => confirmBox(`Delete "${v.title}" and all its files forever?`, 'Delete forever', gone) };
+  menu(from, v.title, me.role === 'head' ? [{ icon: 'pen', text: 'Edit project', go: () => editProject(v) }, del]
+    : [{ icon: 'pen', text: 'Rename', go: () => renameProject(v) }, ...v.own && !finished(v) ? [{ icon: 'person', text: v.hidden ? 'Add manager' : 'Change manager', go: () => managerForm(v) }, del] : []]);
+}
+const renameProject = v => modal(`<h2>Rename</h2><label class="field">File name<input name="title" maxlength="120" value="${esc(v.title)}" required></label>${foot('Save')}`, async f => { await api('PATCH', `/api/videos/${v.id}`, { title: f.title }); toast('Renamed'); });
+const managers = async () => (await api('GET', '/api/managers')).map(u => [u.id, u.name]);
+async function managerForm(v) {
+  let list; try { list = await managers(); } catch (e) { return toast(e.message, true); }
+  modal(`<h2>${v.hidden ? 'Add manager' : 'Change manager'}</h2>${choose('Manager', 'manager_id', list, v.manager_id ?? (list.length === 1 ? list[0][0] : ''), { required: true })}${foot(v.hidden ? 'Add' : 'Save')}`,
+    async f => { await api('PUT', `/api/videos/${v.id}/manager`, f); toast(`${list.find(m => String(m[0]) === f.manager_id)[1]} can see it now`); });
+}
+function editProject(v) {
+  api('GET', '/api/employees').then(us => {
+    modal(`<h2>Edit project</h2><label class="field">File name<input name="title" maxlength="120" value="${esc(v.title)}" required></label>
+      ${pickCategory(v.category, { first: 'Not set' })}<label class="field">Deadline<input type="date" name="deadline" value="${esc(v.deadline)}"></label>
+      ${['raw', 'editing', 'changes'].includes(v.status) ? choose('Employee', 'assignee_id', us.map(u => [u.id, u.name]), v.assignee_id, { first: 'Nobody' }) : ''}
+      <label class="check"><input type="checkbox" name="urgent" ${v.urgent ? 'checked' : ''}>Urgent</label>${foot('Save')}`,
+    async f => { await api('PATCH', `/api/videos/${v.id}`, { ...f, urgent: !!f.urgent }); toast('Saved'); });
+  }).catch(e => toast(e.message, true));
+}
+const videoRow = v => `<div class="item"><a class="row" href="#/v/${v.id}">${thumb(v)}<div><div class="t">${esc(v.title)}</div>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v)])}</div><div class="end">${status(v)}</div></a>${vdots(v)}</div>`;
+const card = v => `<div class="item"><a class="card" href="#/v/${v.id}">${thumb(v)}<div>${status(v)}<h3>${esc(v.title)}</h3>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v)])}<span class="btn">${nextStep(v)}</span></div></a>${vdots(v)}</div>`;
 const rows = (list, empty) => list.length ? `<div class="rows">${list.map(videoRow).join('')}</div>` : `<div class="empty">${empty}</div>`;
 
 const clientOf = category => cfg.categories.find(c => c.name === category)?.client || '';
@@ -413,7 +444,7 @@ function projectsPage(tab) {
     $('#first')?.addEventListener('click', () => addRaw());
   }
   return { async load() {
-    vs = (await api('GET', '/api/videos')).filter(v => v.version);
+    vs = (await api('GET', '/api/videos')).filter(v => v.version || v.own); // raw videos from the manager wait on their own page
     if (!$('#plist')) {
       $('#main').innerHTML = top_('Projects', me.role === 'bro' ? '<button class="btn" id="own">New edit</button>' : '')
         + `<div class="filters one"><input type="search" id="ptext" placeholder="Search" aria-label="Search projects" value="${esc(find.text)}"><select id="pclient" aria-label="Client"></select></div><nav class="seg"></nav><div id="plist"></div>`;
@@ -426,8 +457,9 @@ function projectsPage(tab) {
     draw();
   } };
 }
-function newEdit() {
-  modal(`<h2>New edit</h2><label class="field">File name<input name="title" maxlength="120" required></label>${pickCategory('', { required: true })}${foot('Next')}`,
+async function newEdit() {
+  let list; try { list = await managers(); } catch (e) { return toast(e.message, true); }
+  modal(`<h2>New edit</h2><label class="field">File name<input name="title" maxlength="120" required></label>${pickCategory('', { required: true })}${choose('Manager', 'manager_id', list, '', { first: 'Add later' })}${foot('Next')}`,
     async f => { const { id } = await api('POST', '/api/own', f); location.hash = `#/v/${id}`; });
 }
 
@@ -443,7 +475,7 @@ function dashboard() {
   return { async load() {
     [vs, stats] = await Promise.all([api('GET', '/api/videos'), api('GET', '/api/stats')]);
     if (!drawn) {
-      $('#main').innerHTML = top_('Dashboard') + `<div class="strip"></div>
+      $('#main').innerHTML = upTo + top_('Dashboard') + `<div class="strip"></div>
         <div class="filters"><input type="search" placeholder="Search" aria-label="Search"><select id="fb" aria-label="Employee"></select><select id="fc" aria-label="Category">${catOptions( '', 'All categories')}</select></div><div id="list"></div><div id="prob"></div>`;
       $('.strip').onclick = e => { const b = e.target.closest('button'); if (b) { st = st === b.dataset.s ? '' : b.dataset.s; draw(); } };
       $('.filters input').oninput = e => { text = e.target.value; draw(); };
@@ -472,9 +504,9 @@ const tally = t => `<div class="tally"><b>${t.done.length}</b><span>/ ${t.qty}</
 function tasksPage() {
   return { async load() {
     const ts = await api('GET', '/api/tasks'), head = me.role === 'head';
-    $('#main').innerHTML = top_('Tasks', head && ts.length ? '<button class="btn" id="add">Add task</button>' : '') + (ts.length
+    $('#main').innerHTML = top_('Groups', head && ts.length ? '<button class="btn" id="add">Add group</button>' : '') + (ts.length
       ? `<h2 class="sec">${monthName(ts[0].now)}${daysLeft({ ...ts[0], done: [], qty: 1 })}</h2><div class="cards tasks">${ts.map(t => `<a class="task" href="#/tasks/${t.id}"><h3>${esc(t.client)}</h3><div class="meta"><span>${esc(t.service)}</span></div>${tally(t)}${blocks(t)}<div class="meta">${t.members.map(m => by(m.name, m.id)).join('')}</div></a>`).join('')}</div>`
-      : `<div class="empty"><p>No tasks yet</p>${head ? '<button class="btn" id="add">Add task</button>' : '<a class="btn light" href="#/raw">Raw videos</a>'}</div>`);
+      : `<div class="empty"><p>No groups yet</p>${head ? '<button class="btn" id="add">Add group</button>' : '<a class="btn light" href="#/raw">Raw videos</a>'}</div>`);
     $('#add')?.addEventListener('click', () => taskForm());
   } };
 }
@@ -482,14 +514,14 @@ function taskPage(id) {
   let month = '';
   const row = v => { const done = ['approved', 'posted'].includes(v.status);
     const inner = `${thumb(v)}<div><div class="t">${esc(v.title)}</div><div class="meta">${[v.category, done ? dayText(v.approved_at) : ''].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}${v.assignee_id !== me.id ? by(v.bro, v.assignee_id) : ''}</div></div><div class="end">${status(v)}</div>`;
-    return v.open ? `<a class="row" href="#/v/${v.id}">${inner}</a>` : `<div class="row">${inner}</div>`; };
+    return v.open ? `<div class="item"><a class="row" href="#/v/${v.id}">${inner}</a>${vdots(v)}</div>` : `<div class="row">${inner}</div>`; };
   const part = (title, list) => list.length ? `<section><h2>${title} <span>${list.length}</span></h2><div class="rows">${list.map(row).join('')}</div></section>` : '';
   const split = (title, list) => `<section><h2>${title}</h2><dl>${list.map(([name, n, id]) => `<div class="${n ? '' : 'zero'}"><dt>${id ? by(name, id) : esc(name)}</dt><dd>${n}</dd></div>`).join('')}</dl></section>`;
   return { async load() {
     const t = await api('GET', `/api/tasks/${id}${month ? `?month=${month}` : ''}`), head = me.role === 'head';
     const making = t.work.filter(v => v.status !== 'raw').length, rest = Math.max(0, t.qty - t.done.length - making);
     const key = (cls, n, name) => `<li class="${n ? '' : 'zero'}"><i class="${cls}"></i><b>${n}</b>${name}</li>`;
-    $('#main').innerHTML = `<a class="back" href="#/tasks">${svg('back')}<span>Tasks</span></a>` + top_(t.client, head ? `<button class="btn small" id="addfor">Add video</button>${dots('Task options', 'id="more"')}` : '')
+    $('#main').innerHTML = `<a class="back" href="#/tasks">${svg('back')}<span>Groups</span></a>` + top_(t.client, head ? `<button class="btn small" id="addfor">Add video</button>${dots('Group options', 'id="more"')}` : '')
       + `<div class="meta"><span>${esc(t.service)}</span></div>`
       + `<section class="goal"><div class="month"><h2>${monthName(t.month)}${daysLeft(t)}</h2>${t.first < t.now ? `<button aria-label="Month before" data-m="-1" ${t.month <= t.first ? 'disabled' : ''}>${svg('back')}</button><button aria-label="Next month" data-m="1" ${t.month >= t.now ? 'disabled' : ''}>${svg('next')}</button>` : ''}</div>
         ${tally(t)}${blocks(t)}
@@ -497,13 +529,13 @@ function taskPage(id) {
       <div class="plan"><div>${part('In work', t.work.filter(v => v.status !== 'raw')) + part('Not taken', t.work.filter(v => v.status === 'raw')) + part('Approved', t.done) || `<div class="empty"><p>No videos ${t.month === t.now ? 'yet' : 'this month'}</p>${t.month !== t.now ? '' : head ? '<button class="btn" id="addfor2">Add raw video</button>' : '<a class="btn" href="#/raw">Raw videos</a>'}</div>`}</div>
         <aside>${split('Tags', t.tags.map(x => [x, t.done.filter(v => v.category === x).length]))}${split('Employees', t.members.map(m => [m.name, m.done, m.id]))}</aside></div>`;
     $$('[data-m]').forEach(b => b.onclick = () => { month = monthStep(t.month, Number(b.dataset.m)); refresh(); });
-    $('#more')?.addEventListener('click', e => menu(e.currentTarget, t.client, [{ icon: 'pen', text: 'Edit task', go: () => taskForm(t) }, { icon: 'bin', text: 'Delete task', bad: true, go: () => deleteTask(t) }])); $$('#addfor, #addfor2').forEach(b => b.onclick = () => addRaw(t));
+    $('#more')?.addEventListener('click', e => menu(e.currentTarget, t.client, [{ icon: 'pen', text: 'Edit group', go: () => taskForm(t) }, { icon: 'bin', text: 'Delete group', bad: true, go: () => deleteTask(t) }])); $$('#addfor, #addfor2').forEach(b => b.onclick = () => addRaw(t));
   } };
 }
 async function taskForm(t) {
   let team; try { team = await api('GET', '/api/employees'); cfg.categories = (await api('GET', '/api/me')).categories; } catch (e) { return toast(e.message, true); }
   const on = new Set(t?.tags || []), all = [...new Set([...on, ...cfg.categories.filter(c => !c.client).map(c => c.name)])];
-  const d = modal(`<h2>${t ? 'Edit task' : 'Add task'}</h2>
+  const d = modal(`<h2>${t ? 'Edit group' : 'Add group'}</h2>
     <label class="field">Client<input name="client" maxlength="60" value="${esc(t?.client)}" autocomplete="off" required></label>
     ${choose('Service', 'service', cfg.services, t?.service || cfg.services[0], { required: true })}<label class="field">Videos a month<input name="qty" type="number" inputmode="numeric" min="1" max="1000" value="${t?.qty || ''}" required></label>
     <div class="field"><span id="tl">Tags</span><div class="chips" id="tags" role="group" aria-labelledby="tl"></div><div class="addtag"><input id="newtag" maxlength="40" placeholder="New tag" aria-label="New tag" autocomplete="off"><button type="button" class="btn light" id="addtag">Add</button></div></div>
@@ -520,7 +552,7 @@ async function taskForm(t) {
   $('#addtag', d).onclick = () => { addTag(); nt.focus(); };
   nt.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addTag(); } };
 }
-const deleteTask = t => confirmBox(`Delete the ${t.client} task? Videos stay.`, 'Delete task', async () => { await api('DELETE', `/api/tasks/${t.id}`); toast('Deleted'); location.hash = '#/tasks'; });
+const deleteTask = t => confirmBox(`Delete the ${t.client} group? Videos stay.`, 'Delete group', async () => { await api('DELETE', `/api/tasks/${t.id}`); toast('Deleted'); location.hash = '#/tasks'; });
 
 function rawPage() {
   const picked = new Set(); let to = '', view = '', raw = [], extra = [];
@@ -535,7 +567,7 @@ function rawPage() {
     const kind = v => v.raw_name ? ['film', bytes(v.raw_size)] : v.has_raw ? ['link', ''] : ['film', ''];
     const state = v => { const d = taken(v); return !v.has_raw ? ['', 'film', ''] : d?.ok ? ['ok', 'done', `Downloaded ${dayText(d.at)}`] : ['no', 'down', d ? 'Download not confirmed' : 'Not downloaded']; };
     const line = v => `<div class="t">${head || v.assignee_id === me.id ? `<a href="#/v/${v.id}">${esc(v.title)}</a>` : esc(v.title)}</div>`;
-    const item = (v, end, { lead, first = '' } = {}) => `<div class="vid ${end ? '' : 'noend'}">${lead || `<span class="ic">${svg(kind(v)[0])}</span>`}<div>${line(v)}${meta(v, [first, urgent(v), kind(v)[1]])}</div>${end ? `<div class="end">${end}</div>` : ''}</div>`;
+    const item = (v, end, { lead, first = '' } = {}) => `<div class="vid m ${end ? '' : 'noend'}">${lead || `<span class="ic">${svg(kind(v)[0])}</span>`}<div>${line(v)}${meta(v, [first, urgent(v), kind(v)[1]])}</div>${end ? `<div class="end">${end}</div>` : ''}${head || v.assignee_id === me.id ? vdots(v) : ''}</div>`;
     const given = v => { const [cls, ic, text] = state(v); return item(v, '', { lead: `<span class="ic ${cls}">${svg(ic)}</span>`, first: text && `<span class="got ${cls}">${text}</span>` }); };
     const free = raw.filter(v => v.status === 'raw'), out = raw.filter(v => v.status === 'editing'), team = extra.map?.(u => [u.id, u.name]);
     for (const id of picked) if (!free.some(v => v.id === id)) picked.delete(id);
@@ -552,7 +584,7 @@ function rawPage() {
       if (raw.length) html = `<nav class="seg three">${[['', 'All', raw.length], ['free', 'Not given', free.length], ['given', 'Given', out.length]].map(([k, t, n]) => `<a href="#/raw" data-view="${k}" class="${n ? '' : 'zero'}" ${k === view ? 'aria-current="page"' : ''}><span>${t}</span><b>${n}</b></a>`).join('')}</nav>`
         + (html || `<div class="empty"><p>${view === 'free' ? 'All given' : 'Nothing given yet'}</p></div>`);
     } else {
-      const mine = extra.filter(v => v.status === 'editing'), others = out.filter(v => v.assignee_id !== me.id);
+      const mine = extra.filter(v => v.status === 'editing' && !v.own), others = out.filter(v => v.assignee_id !== me.id);
       if (mine.length) html += box('', 'Yours', mine.length, mine.map(v => { const [cls, ic, text] = state(v);
         return item(v, `${rawButtons(v)}${!v.has_raw || taken(v)?.ok ? `<a class="btn small" href="#/v/${v.id}">Upload V1</a>` : ''}`, { lead: `<span class="ic ${cls}">${svg(ic)}</span>`, first: text && `<span class="got ${cls}">${text}</span>` }); }));
       if (free.length) html += box('free', 'Free to take', free.length, free.map(v => item(v, `<button class="btn small" data-take="${v.id}">Take</button>`)));
@@ -638,10 +670,10 @@ const nums = (working, approved) => `<div class="nums"><span><b>${working}</b>Wo
 function usersPage() {
   return { async load() {
     const [us, tasks] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/tasks')]);
-    const taskNames = u => { const l = [...new Set(inTasks(tasks, u).map(t => t.client))]; return `<span class="intask ${l.length ? '' : 'none'}">${svg('task')}${l.length ? esc(l.slice(0, 2).join(', ')) + (l.length > 2 ? ` +${l.length - 2}` : '') : 'No task'}</span>`; };
+    const taskNames = u => { const l = [...new Set(inTasks(tasks, u).map(t => t.client))]; return `<span class="intask ${l.length ? '' : 'none'}">${svg('task')}${l.length ? esc(l.slice(0, 2).join(', ')) + (l.length > 2 ? ` +${l.length - 2}` : '') : 'No group'}</span>`; };
     const row = u => `<div class="vid user ${u.active ? '' : 'off'}">${face(u.name, u.id, u.role)}<div><div class="t">${u.role === 'bro' ? `<a class="open" href="#/users/${u.id}">${esc(u.name)}</a>` : esc(u.name)}</div><div class="meta"><span class="num">${esc(u.phone)}</span>${u.active ? u.role === 'bro' ? taskNames(u) : '' : '<span class="flag">Login off</span>'}</div></div>${u.role === 'bro' ? nums(u.working, u.approved) : ''}<div class="end">${dots(`Options for ${u.name}`, `data-u="${u.id}"`)}</div></div>`;
     const group = (title, role) => { const l = us.filter(u => u.role === role); return l.length ? `<section class="hold"><h2>${title}<b>${l.length}</b></h2>${l.map(row).join('')}</section>` : ''; };
-    $('#main').innerHTML = top_('Users', '<button class="btn" id="add">Add user</button>') + group('Employees', 'bro') + group('Managers', 'head');
+    $('#main').innerHTML = upTo + top_('Users', '<button class="btn" id="add">Add user</button>') + group('Employees', 'bro') + group('Managers', 'head');
     $('#add').onclick = () => userForm(); $$('[data-u]').forEach(b => b.onclick = () => userMenu(b, us.find(u => u.id === Number(b.dataset.u))));
   } };
 }
@@ -654,7 +686,7 @@ function userPage(id) {
     const mine = inTasks(tasks, u), work = vs.filter(busyNow);
     const task = t => `<div class="vid user"><span class="ic">${svg('task')}</span><div><div class="t"><a class="open" href="#/tasks/${t.id}">${esc(t.client)}</a></div><div class="meta"><span>${esc(t.service)}</span></div></div>${nums(t.work.filter(busyNow).length, t.members.find(m => m.id === id).done)}<div class="end">${svg('next')}</div></div>`;
     $('#main').innerHTML = `<a class="back" href="#/users">${svg('back')}<span>Users</span></a><header class="top person">${face(u.name, u.id, u.role)}<div><h1>${esc(u.name)}</h1><div class="meta"><span class="num">${esc(u.phone)}</span>${u.active ? '' : '<span class="flag">Login off</span>'}</div></div>${dots('User options', 'id="more"')}</header>`
-      + (u.role === 'bro' ? `<section class="hold ${mine.length ? '' : 'none'}"><h2>Tasks<b class="${mine.length ? '' : 'zero'}">${mine.length}</b>${mine.length ? `<span class="days">${monthName(mine[0].now)}</span>` : '<a class="btn small" href="#/tasks">Open tasks</a>'}</h2>${mine.map(task).join('')}</section>` : '')
+      + (u.role === 'bro' ? `<section class="hold ${mine.length ? '' : 'none'}"><h2>Groups<b class="${mine.length ? '' : 'zero'}">${mine.length}</b>${mine.length ? `<span class="days">${monthName(mine[0].now)}</span>` : '<a class="btn small" href="#/tasks">Open groups</a>'}</h2>${mine.map(task).join('')}</section>` : '')
       + (work.length ? `<h2 class="sec">Working on <b class="count quiet">${work.length}</b></h2><div class="own">${rows(work)}</div>` : '');
     $('#more').onclick = e => userMenu(e.currentTarget, u, true);
   } };
@@ -684,7 +716,7 @@ function typing(ta) {
 function videoPage(id) {
   const head = me.role === 'head', V = `/api/videos/${id}`;
   let v, ver = null, drawnVer, known = 0, tab = 'notes', raf, stopAt = null, poll;
-  let mark = { in: null, out: null, off: false }, tags = new Set(), formState = {}, scriptFor, more = false;
+  let mark = { in: null, out: null, off: false }, tags = new Set(), formState = {}, scriptFor, more = false, heads = [];
   const media = () => $('#media');
   const dur = () => ver?.duration || media()?.duration || 0;
   const latest = () => v.versions.at(-1);
@@ -706,7 +738,8 @@ function videoPage(id) {
     }
     const sent = v.versions.filter(x => x.name);
     if ($('.vers')) {
-      $('.vers').innerHTML = sent.length > 1 ? sent.map(x => `<button data-v="${x.id}" aria-pressed="${x.id === ver.id}">V${x.n}</button>`).join('') : '';
+      const ok = x => finished(v) && x.n === v.version;
+      $('.vers').innerHTML = sent.length > 1 || finished(v) ? sent.map(x => `<button data-v="${x.id}" class="${ok(x) ? 'ok' : ''}" aria-pressed="${x.id === ver.id}" ${ok(x) ? `aria-label="V${x.n}, approved"` : ''}>V${x.n}${ok(x) ? svg('done') : ''}</button>`).join('') : '';
       $$('.vers button').forEach(b => b.onclick = () => show(v.versions.find(x => x.id === Number(b.dataset.v))));
       // Put overlapping notes on separate tracks.
       const ends = [-1, -1], d = dur() || 1;
@@ -829,6 +862,11 @@ function videoPage(id) {
     };
     drawMark();
   }
+  // Which version is the final one, said the same way to the manager and the employee.
+  function final() {
+    const h = v.history.find(x => /^Approved V/.test(x.text));
+    return `<div class="final">${svg('done')}<div><b>V${v.version} approved</b><span>Final version${h ? `, ${esc(h.name)}, ${dayText(h.at)}` : ''}</span></div></div>`;
+  }
   /* head: what to do with this video */
   function drawHeadActions() {
     const el = $('#actions'), c = (...x) => v.notes.filter(n => x.includes(n.state)).length;
@@ -841,16 +879,16 @@ function videoPage(id) {
       raw: '<div class="locked">Not given to anyone</div>',
       editing: `<div class="locked">${who} is editing</div>${got(v) ? `<div>${got(v)}</div>` : ''}`,
       review: send ? sendBtn : `<button class="btn" data-a="approve">${svg('done')}Approve V${v.version}</button>`,
-      changes: `<div class="locked">${who} is fixing ${many(v.sent_notes, 'change')}</div>${send ? sendBtn : more ? '' : '<button class="btn light" id="more">Add another change</button>'}`,
-      approved: `<ol class="todo"><li>${tick(v.got_at, 1)}<div>${down(v.got_at ? 'light' : '')}</div></li>
+      changes: `<div class="locked">${who} is fixing ${many(v.sent_notes, 'change')}</div>${send ? sendBtn : more ? '' : '<button class="btn light" id="addmore">Add another change</button>'}`,
+      approved: `${final()}<ol class="todo"><li>${tick(v.got_at, 1)}<div>${down(v.got_at ? 'light' : '')}</div></li>
         <li class="${v.got_at ? '' : 'off'}">${tick(v.insta_at, 2)}<label class="check"><input type="checkbox" id="insta" ${v.insta_at ? 'checked' : ''} ${v.got_at ? '' : 'disabled'}>Uploaded on Instagram</label></li>
         <li class="${v.insta_at ? '' : 'off'}">${tick(false, 3)}<form id="ig"><input type="url" name="link" placeholder="Instagram link" aria-label="Instagram link" ${v.insta_at ? '' : 'disabled'} required><button class="btn" ${v.insta_at ? '' : 'disabled'}>Save</button></form></li></ol><button class="plain" data-a="reopen">Open review again</button>`,
-      posted: `<a class="btn" href="${esc(v.insta_link)}" target="_blank" rel="noopener">See on Instagram</a>${down('light')}`,
+      posted: `${final()}<a class="btn" href="${esc(v.insta_link)}" target="_blank" rel="noopener">See on Instagram</a>${down('light')}`,
     }[v.status];
     el.innerHTML = `<div class="panel">${html}</div>`;
     const say = { approve: 'Approved', reopen: 'Review is open' };
     $$('[data-a]', el).forEach(b => b.onclick = async () => { await act(b, () => api('POST', `${V}/${b.dataset.a}`, {}), say[b.dataset.a]); refresh(); toTop(); });
-    $('#more')?.addEventListener('click', () => { more = true; drawStage(); drawCompose(); drawHeadActions(); $('#compose textarea')?.focus(); });
+    $('#addmore')?.addEventListener('click', () => { more = true; drawStage(); drawCompose(); drawHeadActions(); $('#compose textarea')?.focus(); });
     $('#send')?.addEventListener('click', async e => {
       const go = async () => { await api('POST', `${V}/send`, { rest: true }); more = false; toast(`Sent to ${v.bro}`); toTop(); };
       await act(e.target, go); refresh();
@@ -863,10 +901,10 @@ function videoPage(id) {
   function drawBroActions() {
     const el = $('#actions'), d = v.versions.find(x => !x.submitted_at), n = d?.n || (v.version || 0) + 1;
     // Rebuild only when something changed, so an open file picker is never pulled out from under the user.
-    const sig = JSON.stringify([v.status, v.open_notes, v.downloads, v.versions, v.insta_link]);
+    const sig = JSON.stringify([v.status, v.open_notes, v.downloads, v.versions, v.insta_link, v.hidden, v.version]);
     if (el.dataset.sig === sig) return;
     if (!['editing', 'changes'].includes(v.status)) {
-      el.innerHTML = `<div class="panel">${v.status === 'posted' ? `<a class="btn" href="${esc(v.insta_link)}" target="_blank" rel="noopener">See on Instagram</a>` : `<div class="locked">${v.status === 'approved' ? 'Approved' : 'Manager is reviewing'}</div>`}</div>`;
+      el.innerHTML = `<div class="panel">${finished(v) ? final() : '<div class="locked">Manager is reviewing</div>'}${v.status === 'posted' ? `<a class="btn" href="${esc(v.insta_link)}" target="_blank" rel="noopener">See on Instagram</a>` : ''}</div>`;
       el.dataset.sig = sig; return;
     }
     if (el.contains(document.activeElement) && document.activeElement.matches('input:not([type=file],[type=checkbox])')) return;
@@ -879,8 +917,8 @@ function videoPage(id) {
       <label class="drop ${d?.name ? 'has' : ''}" data-k="media"><span>${d?.name ? `${esc(d.name)}, ${bytes(d.size)}` : 'Choose video or audio'}</span><input type="file" accept="${cfg.accept.join()},video/*,audio/*"></label>
       ${first || !script || script !== v.versions.filter(x => x.submitted_at).at(-1)?.script_name ? `<label class="drop thin ${script ? 'has' : ''}" data-k="script"><span>${script ? esc(script) : 'Choose script'}</span><input type="file"></label>` : ''}<div class="bar" hidden><i></i></div>
       ${first ? `<label class="field">File name<input name="title" maxlength="120" value="${esc(formState.title)}" required></label>
-      ${pickCategory(formState.category, { required: true })}`
-      : `<label class="check all"><input type="checkbox" name="confirm" ${formState.confirm ? 'checked' : ''} required>${v.open_notes > 1 ? `All ${v.open_notes} changes are done` : 'All changes are done'}</label>`}
+      ${pickCategory(formState.category, { required: true })}${v.hidden ? choose('Manager', 'manager_id', heads, formState.manager_id ?? (heads.length === 1 ? heads[0][0] : ''), { required: true }) : ''}`
+      : !v.open_notes ? '' : `<label class="check all"><input type="checkbox" name="confirm" ${formState.confirm ? 'checked' : ''} required>${v.open_notes > 1 ? `All ${v.open_notes} changes are done` : 'All changes are done'}</label>`}
       <button class="btn" ${d?.state === 'ready' && (script || first) ? '' : 'disabled'}>${d?.state === 'processing' ? 'Getting preview ready' : `Send V${n} to manager`}</button>${d ? '<button type="button" class="plain" id="drop">Remove upload</button>' : ''}</form>`;
     bindRaw();
     const f = $('form', el);
@@ -894,7 +932,7 @@ function videoPage(id) {
     }));
     f.onsubmit = e => { e.preventDefault(); if (busy) return toast('Wait for the upload', true);
       confirmBox(script ? `Send V${n} to manager?` : `Send V${n} without a script?`, 'Yes, send', async () => {
-        await api('POST', `${V}/submit`, first ? { title: f.elements.title.value, category: f.elements.category.value } : { confirm: f.elements.confirm.checked }); formState = {}; toast('Sent to manager'); toTop(); }, ''); };
+        await api('POST', `${V}/submit`, first ? { title: f.elements.title.value, category: f.elements.category.value, manager_id: f.elements.manager_id?.value } : { confirm: f.elements.confirm?.checked ?? true }); formState = {}; toast('Sent to manager'); toTop(); }, ''); };
     $('#drop')?.addEventListener('click', () => confirmBox('Remove this upload?', 'Remove', () => api('DELETE', `${V}/draft`)));
   }
   function bindRaw() {
@@ -908,26 +946,28 @@ function videoPage(id) {
     const bro = !head && v.status === 'changes' && ['open', 'done', 'cant'].includes(n.state);
     // When a new version is in, earlier changes are only for reading; what is still wrong is written again on the new version.
     const del = head && (n.state === 'draft' || n.state === 'notfixed' || v.status === 'changes') && !closed(n);
-    const again = n.rounds > 1 && n.state === 'open', pick = (key, val, on, cls, ic, text) => `<button class="btn small ${cls}" data-${key}="${val}" aria-pressed="${on}">${svg(ic)}${text}</button>`;
-    const st = n.state === 'fixed' && n.reply ? 'cant' : n.state;
-    return `<article class="note ${closed(n) ? 'closed' : ''} ${n.state}" data-n="${n.id}" style="--c:${tagColour(n.tags)}"><div class="h">${n.t_in !== null ? `<button class="jump" aria-label="Play ${span(n)}">${svg('play')}${span(n)}</button>` : '<b>Whole video</b>'}<span>${n.tags.map(esc).join(', ')}</span><span class="st ${again ? 'notfixed' : st}">${svg(again ? 'again' : ST_ICON[st])}${again ? 'Still not fixed' : ST[st]}</span></div>
+    const again = n.rounds > 1 && n.state === 'open', pick = (val, cls, ic, text) => `<button class="btn small ${cls}" data-r="${val}">${svg(ic)}${text}</button>`;
+    const st = n.state === 'fixed' && n.reply ? 'cant' : n.state, told = bro && n.state !== 'open'; // answered: only the answer stays, and it can be undone
+    return `<article class="note ${closed(n) ? 'closed' : ''} ${told ? 'told' : ''} ${n.state}" data-n="${n.id}" style="--c:${tagColour(n.tags)}"><div class="h">${n.t_in !== null ? `<button class="jump" aria-label="Play ${span(n)}">${svg('play')}${span(n)}</button>` : '<b>Whole video</b>'}<span>${n.tags.map(esc).join(', ')}</span><span class="st ${again ? 'notfixed' : told && st === 'done' ? 'fixed' : st}">${svg(again ? 'again' : ST_ICON[st])}${again ? 'Still not fixed' : ST[st]}</span></div>
       ${n.text ? `<p>${esc(n.text)}</p>` : ''}${n.reply ? `<div class="why">${esc(n.reply)}</div>` : ''}
-      ${bro || del ? `<div class="a">${bro ? pick('r', 'done', n.state === 'done', 'yes', 'done', 'Done') + pick('r', 'cant', n.state === 'cant', 'no', 'x', 'Cannot do') : ''}${del ? `<button class="plain del">${svg('bin')}${n.state === 'draft' ? 'Delete' : 'Cancel'}</button>` : ''}</div>` : ''}</article>`;
+      ${bro || del ? `<div class="a">${told ? `<button class="plain undo" data-r="open">${svg('again')}Undo</button>` : bro ? pick('done', 'yes', 'done', 'Done') + pick('cant', 'no', 'x', 'Cannot do') : ''}${del ? `<button class="plain del">${svg('bin')}${n.state === 'draft' ? 'Delete' : 'Cancel'}</button>` : ''}</div>` : ''}</article>`;
   }
   async function drawTab() {
     const el = $('#tab');
     $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     if (tab !== 'script') scriptFor = null;
     if (tab === 'notes') {
-      const groups = [...new Set(v.notes.map(n => n.version))];
-      el.innerHTML = groups.map(g => `<h2 class="vh">V${g}<span>${many(v.notes.filter(n => n.version === g).length, 'change')}</span></h2>${v.notes.filter(n => n.version === g).sort((a, b) => closed(a) - closed(b)).map(noteCard).join('')}`).join('') || '<div class="empty">No changes yet</div>';
+      const groups = [...new Set([...finished(v) ? [v.version] : [], ...v.notes.map(n => n.version)])];
+      const side = g => { const l = v.notes.filter(n => n.version === g), mine = !head && v.status === 'changes' ? l.filter(n => ['open', 'done', 'cant'].includes(n.state)) : [], left = mine.filter(n => n.state === 'open').length;
+        return finished(v) && g === v.version ? `<em>${svg('done')}Approved</em>` : mine.length ? left ? `<span>${mine.length - left} of ${mine.length} done</span>` : `<em>${svg('done')}All answered</em>` : `<span>${many(l.length, 'change')}</span>`; };
+      el.innerHTML = groups.map(g => `<h2 class="vh">V${g}${side(g)}</h2>${v.notes.filter(n => n.version === g).sort((a, b) => closed(a) - closed(b)).map(noteCard).join('')}`).join('') || '<div class="empty">No changes yet</div>';
       $$('.note', el).forEach(c => {
         const n = v.notes.find(x => x.id === Number(c.dataset.n));
         c.addEventListener('click', e => { if (n.t_in !== null && (e.target.closest('.jump') || !e.target.closest('button,a')) && !String(getSelection())) jump(n, n.version < ver?.n); });
         $$('[data-r]', c).forEach(b => b.onclick = async () => {
           const st = b.dataset.r;
-          if (st === 'cant' && n.state !== 'cant') return modal(`<h2>Cannot do</h2><label class="field">Reason<textarea name="reply" maxlength="500" required></textarea></label>${foot('Save')}`, f => api('POST', `/api/notes/${n.id}/reply`, { state: 'cant', reply: f.reply }));
-          await act(b, () => api('POST', `/api/notes/${n.id}/reply`, { state: n.state === st ? 'open' : st })); refresh();
+          if (st === 'cant') return modal(`<h2>Cannot do</h2><label class="field">Reason<textarea name="reply" maxlength="500" required></textarea></label>${foot('Save')}`, f => api('POST', `/api/notes/${n.id}/reply`, { state: 'cant', reply: f.reply }));
+          await act(b, () => api('POST', `/api/notes/${n.id}/reply`, { state: st })); refresh();
         });
         $('.del', c)?.addEventListener('click', async e => { await act(e.target, () => api('DELETE', `/api/notes/${n.id}`), n.state === 'draft' ? 'Deleted' : 'Cancelled'); refresh(); });
       });
@@ -942,29 +982,19 @@ function videoPage(id) {
       if (ext === 'txt') { const t = await fetch(src).then(r => r.text()).catch(() => 'Could not open the script'); if ($('pre', el)) $('pre', el).textContent = t; }
     }
   }
-  function editInfo() {
-    api('GET', '/api/users').then(us => {
-      modal(`<h2>Edit video</h2><label class="field">File name<input name="title" maxlength="120" value="${esc(v.title)}" required></label>
-        ${pickCategory(v.category, { first: 'Not set' })}<label class="field">Deadline<input type="date" name="deadline" value="${esc(v.deadline)}"></label>
-        ${['raw', 'editing', 'changes'].includes(v.status) ? choose('Employee', 'assignee_id', us.filter(u => u.role === 'bro' && u.active).map(u => [u.id, u.name]), v.assignee_id, { first: 'Nobody' }) : ''}
-        <label class="check"><input type="checkbox" name="urgent" ${v.urgent ? 'checked' : ''}>Urgent</label>${foot('Save')}`,
-      async f => { await api('PATCH', V, { ...f, urgent: !!f.urgent }); toast('Saved'); });
-    }).catch(e => toast(e.message, true));
-  }
-
   return {
     async load() {
-      v = await api('GET', V);
+      v = await api('GET', V); if (v.hidden) heads = await managers();
       if (!$('#stage')) {
-        $('#main').innerHTML = `<a class="back" id="back2" href="#/">${svg('back')}<span></span></a>` + top_('', head ? dots('Video options', 'id="more"') : '') + `<div id="track"></div><div class="vp"><section class="stage" id="stage"></section><div class="work"><div id="compose"></div><div id="actions"></div>
+        $('#main').innerHTML = `<a class="back" id="back2" href="#/">${svg('back')}<span></span></a>` + top_('', dots('Project options', 'id="opts"')) + `<div id="track"></div><div class="vp"><section class="stage" id="stage"></section><div class="work"><div id="compose"></div><div id="actions"></div>
           <div class="tabs" role="tablist">${[['notes', 'Changes'], ['script', 'Script'], ['history', 'History']].map(([k, t]) => `<button role="tab" data-tab="${k}">${t}</button>`).join('')}</div><div id="tab"></div></div></div>`;
-        $('#more')?.addEventListener('click', e => menu(e.currentTarget, v.title, [{ icon: 'pen', text: 'Edit video', go: editInfo }, { icon: 'bin', text: 'Delete video', bad: true, go: () => confirmBox(`Delete "${v.title}" and all its files forever?`, 'Delete forever', async () => { await api('DELETE', V); toast('Deleted'); location.hash = '#/'; }) }]));
+        $('#opts').addEventListener('click', e => projectMenu(e.currentTarget, v));
         $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; drawTab(); } };
         raf = requestAnimationFrame(loop);
       }
-      const raw = !v.version; $('#back2').href = raw ? '#/raw' : '#/'; $('#back2 span').textContent = raw ? 'Raw videos' : 'Projects';
+      const raw = !v.version && !v.own; $('#back2').href = raw ? '#/raw' : '#/'; $('#back2 span').textContent = raw ? 'Raw videos' : 'Projects';
       $('.top h1').textContent = v.title;
-      $('#track').innerHTML = meta(v, [status(v), head ? by(v.bro, v.assignee_id) : '']) + track(v, true);
+      $('#track').innerHTML = meta(v, [status(v), head ? by(v.bro, v.assignee_id) : alone(v)]) + track(v, true);
       $('.vp').classList.toggle('fix', !head && v.status === 'changes');
       // Stay on the version being watched unless a newer one has arrived.
       const l = latest(), isNew = l && l.id !== known;

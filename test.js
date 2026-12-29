@@ -41,16 +41,23 @@ async function online(H, E, V, x, F) {
   G.delay = 0; const same = (await H('GET', '/api/raw')).filter(v => v.title.startsWith('same ')); assert.equal(same.length, 12); assert.equal(new Set(same.map(v => v.id)).size, 12);
   for (const v of same) await H('DELETE', `/api/videos/${v.id}`);
   // text that looks like a formula stays text
-  const f = (await E('POST', '/api/own', { title: '=HYPERLINK("x")', category: 'Oral oncology' })).id; await new Promise(r => setTimeout(r, 50));
+  const f = (await E('POST', '/api/own', { title: '=HYPERLINK("x")', category: 'Oral oncology', manager_id: 1 })).id; await new Promise(r => setTimeout(r, 50));
   G.call('sheetEdited'); assert.equal((await H('GET', `/api/videos/${f}`)).title, '=HYPERLINK("x")'); await H('DELETE', `/api/videos/${f}`);
   // someone typed into the Sheet can log in, and the typed PIN is replaced
   G.type('users', { name: 'Typed', phone: '09000000009', pin: '0472' }); 
   await as()('POST', '/api/login', { phone: '9000000009', pin: '0472' }); const row = G.tab('users').d.filter(r => r[1] === 'Typed'); assert.equal(row.length, 1); assert.equal(row[0][2], '9000000009'); assert.ok(row[0][3].length > 60); assert.ok(row[0][0]);
+  // small typing mistakes in the Sheet do not lock anyone out, even when Google does not report the edit
+  const u = G.tab('users'), silent = r => { u.d[u.getLastRow()] = u.d[0].map(c => r[c] ?? ''); };
+  silent({ id: 'A1', phone: ' 9000000011', pin: '472 ', role: 'Manager ' }); const T2 = as(); await T2('POST', '/api/login', { phone: '9000000011', pin: '0472' }); assert.equal((await T2('GET', '/api/me')).user.role, 'head');
+  for (let i = 0; i < 5; i++) await as()('POST', '/api/login', { phone: '9000000011', pin: '9999' }, 401);
+  await as()('POST', '/api/login', { phone: '9000000011', pin: '0472' }, 429);
+  u.d.find(r => r[2] === '9000000011')[3] = '5821'; G.call('sheetEdited'); await as()('POST', '/api/login', { phone: '9000000011', pin: '5821' });
+  assert.equal(u.d.filter(r => r[2] === '9000000011').length, 1);
   // a server with an old copy looks again before it says no, and does not overwrite newer data
   const old = boot(3195, 1e9); try {
     const o = async (m, u, b) => { const r = await fetch('http://127.0.0.1:3195' + u, { method: m, headers: { 'x-ctrl': '1', cookie: o.c || '' }, body: b && JSON.stringify(b) }); o.c ||= r.headers.getSetCookie().map(x => x.split(';')[0]).join('; '); return { s: r.status, d: await r.json() }; };
     for (let i = 0; ; i++) try { await o('POST', '/api/login', { phone: START[0].phone, pin: START[0].pin }); break; } catch (e) { if (i > 50) throw e; await new Promise(r => setTimeout(r, 100)); }
-    const n = (await E('POST', '/api/own', { title: 'New one', category: 'Oral oncology' })).id; assert.equal((await o('PATCH', `/api/videos/${n}`, { title: 'Renamed' })).s, 200);
+    const n = (await E('POST', '/api/own', { title: 'New one', category: 'Oral oncology', manager_id: 1 })).id; assert.equal((await o('PATCH', `/api/videos/${n}`, { title: 'Renamed' })).s, 200);
     await H('PATCH', `/api/videos/${n}`, { urgent: true }); assert.equal((await o('PATCH', `/api/videos/${n}`, { deadline: '2027-01-01' })).s, 200);
     const z = await H('GET', `/api/videos/${n}`); assert.deepEqual([z.title, z.urgent, z.deadline], ['Renamed', 1, '2027-01-01']); await H('DELETE', `/api/videos/${n}`);
   } finally { old.kill(); }
@@ -117,6 +124,20 @@ try {
   assert.equal((await H('POST', '/api/give', { ids: [...ms, 'x'], assignee_id: two.id })).given, 2); await H('POST', '/api/give', { ids: ms, assignee_id: two.id }, 409);
   assert.equal((await E2('GET', '/api/notifications')).filter(n => n.text === '2 new videos for you').length, 1); assert.equal((await H('GET', `/api/videos/${ms[0]}`)).assignee_id, 2);
   for (const m of ms) await H('DELETE', `/api/videos/${m}`);
+  // an employee's own project: only they see it until a manager is added
+  const O = { title: 'My idea', category: 'Oral oncology' }, o1 = (await E('POST', '/api/own', O)).id, Q = `/api/videos/${o1}`, told = async () => (await H('GET', '/api/notifications')).filter(n => n.video_id === o1).map(n => n.text);
+  assert.ok((await E('GET', '/api/videos')).some(v => v.id === o1 && v.own && v.hidden)); assert.ok(!(await H('GET', '/api/videos')).some(v => v.id === o1));
+  await H('GET', Q, undefined, 403); await H('PATCH', Q, { title: 'x' }, 403); await H('DELETE', Q, undefined, 403); await E2('PATCH', Q, { title: 'x' }, 403); await E2('DELETE', Q, undefined, 403);
+  await E('PATCH', Q, { title: 'My reel', urgent: true, assignee_id: 3 }); let ow = await E('GET', Q); assert.deepEqual([ow.title, ow.urgent, ow.assignee_id], ['My reel', 0, 2]); await E('PATCH', Q, { title: ' ' }, 400);
+  await E('PUT', `${Q}/manager`, { manager_id: 2 }, 400); await E2('PUT', `${Q}/manager`, { manager_id: 1 }, 403); assert.deepEqual(await told(), []);
+  await E('PUT', `${Q}/manager`, { manager_id: 1 }); await E('PUT', `${Q}/manager`, { manager_id: 1 }); assert.equal((await told()).length, 1); assert.equal((await H('GET', Q)).manager, h.name);
+  await E('DELETE', Q); await E('GET', Q, undefined, 404);
+  // forgotten until V1 is sent: then it is asked for
+  const o2 = (await E('POST', '/api/own', O)).id, Q2 = `/api/videos/${o2}`; await E('POST', `${Q2}/media`, { uploadId: await up(E, F('v1.mov')) }); await ready(E, o2);
+  await E('POST', `${Q2}/submit`, {}, 400); await E('POST', `${Q2}/submit`, { manager_id: 1 }); assert.equal((await H('GET', Q2)).status, 'review');
+  await H('POST', `${Q2}/approve`); await E('DELETE', Q2, undefined, 403); await H('DELETE', Q2);
+  // given by the manager: the employee can rename it, not delete it
+  await E('PATCH', V, { title: 'Lips final' }); await E('DELETE', V, undefined, 403); await E('PUT', `${V}/manager`, { manager_id: 1 }, 400);
   // client task: approved videos in the client's tags count by themselves
   const T = { client: 'Acme', service: 'Short-form video', qty: 5, tags: ['Facial aesthetic', 'oral oncology'], members: [2] };
   await E('POST', '/api/tasks', T, 403); await H('POST', '/api/tasks', { ...T, qty: 0 }, 400); await H('POST', '/api/tasks', { ...T, tags: [] }, 400); await H('POST', '/api/tasks', { ...T, members: [1] }, 400);

@@ -67,9 +67,9 @@ export function connect({ db, Fail, seed, fixUser }) {
     rev = d.rev; at = Date.now(); mark = fixed.length ? -1 : writes();
     seed();
   }
-  async function refresh(age, min = 0) {
-    if (rev >= 0 && Date.now() - at < age && rev >= min) return;
-    const d = await call('load', { rev });
+  async function refresh(age, min = 0, all = false) {
+    if (!all && rev >= 0 && Date.now() - at < age && rev >= min) return;
+    const d = await call('load', { rev: all ? -1 : rev });
     if (d.same) at = Date.now(); else load(d);
   }
 
@@ -92,7 +92,7 @@ export function connect({ db, Fail, seed, fixUser }) {
   const date = t => t ? new Date(t).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
   const overview = () => [['Video', 'Client', 'Category', 'Employee', 'Status', 'Version', 'Deadline', 'Approved on', 'Instagram link'],
     ...db.prepare(`SELECT v.*, u.name AS bro, c.name AS client, (SELECT MAX(n) FROM versions x WHERE x.video_id=v.id AND x.submitted_at IS NOT NULL) AS n
-      FROM videos v LEFT JOIN users u ON u.id=v.assignee_id LEFT JOIN categories k ON k.name=v.category LEFT JOIN clients c ON c.id=k.client_id ORDER BY v.updated_at DESC`).all()
+      FROM videos v LEFT JOIN users u ON u.id=v.assignee_id LEFT JOIN categories k ON k.name=v.category LEFT JOIN clients c ON c.id=k.client_id WHERE v.hidden=0 ORDER BY v.updated_at DESC`).all()
       .map(v => [v.title, v.client, v.category, v.bro, STATUS[v.status], v.n && `V${v.n}`, v.deadline, date(v.approved_at), v.insta_link].map(enc))];
 
   function changes() {
@@ -130,6 +130,8 @@ export function connect({ db, Fail, seed, fixUser }) {
         for (let i = 0; ; i++) {
           let out, err; const before = rev;
           try { out = await work(); } catch (e) { if (!(e instanceof Fail)) throw e; err = e; }
+          // Before refusing a login, read the whole Sheet: Google does not always report an edit made by hand.
+          if (err?.code === 401 && i === 0 && /^\/api\/login\b/.test(req.url)) { await refresh(0, 0, true); continue; }
           // Another server may have saved a moment ago, so look again before saying no.
           if (err && i === 0 && writes() === mark && (!read || [401, 403, 404].includes(err.code))) { await refresh(0); if (rev !== before) continue; }
           if (!await save()) { if (i < 5) continue; fail(503, 'Someone else is saving. Try again'); }

@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS task_qty(task_id INTEGER NOT NULL REFERENCES tasks(id
 `);
 // Columns added after the first version of the app.
 for (const [table, col, type] of [['videos', 'got_at', 'INTEGER'], ['videos', 'insta_at', 'INTEGER'], ['videos', 'insta_link', 'TEXT'], ['downloads', 'confirmed', 'INTEGER NOT NULL DEFAULT 0'],
-  ['videos', 'approved_at', 'INTEGER'], ['notifications', 'task_id', 'INTEGER REFERENCES tasks(id) ON DELETE CASCADE']])
+  ['videos', 'approved_at', 'INTEGER'], ['videos', 'hidden', 'INTEGER NOT NULL DEFAULT 0'], ['videos', 'manager_id', 'INTEGER REFERENCES users(id)'], ['notifications', 'task_id', 'INTEGER REFERENCES tasks(id) ON DELETE CASCADE']])
   if (!db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name=?`).get(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
 db.exec(`UPDATE videos SET approved_at=COALESCE((SELECT MIN(h.at) FROM history h WHERE h.video_id=videos.id AND h.text LIKE 'Approved V%'), updated_at) WHERE approved_at IS NULL AND status IN ('approved','posted')`);
 function firstCategories() {
@@ -122,11 +122,15 @@ function starterUsers() {
 }
 // A person typed into the Sheet by hand gets an id, a tidy phone number and a hidden PIN.
 function fixUser(o, nextId) {
-  if (!o.name || !o.phone) return false;
+  if (!o.phone) return false;
   const was = JSON.stringify(o);
-  o.id = o.id || String(nextId()); o.phone = phoneOf(o.phone); o.active = /^(0|no|off|false)$/i.test(o.active ?? '1') ? '0' : '1';
+  for (const k in o) if (typeof o[k] === 'string') o[k] = o[k].trim() || null;
+  if (!phoneOf(o.phone)) return false;
+  o.name ||= /^(head|manager)$/i.test(o.role || '') ? 'Manager' : 'Employee';
+  if (!/^[1-9]\d*$/.test(o.id || '')) o.id = String(nextId()); o.phone = phoneOf(o.phone); o.active = /^(0|no|off|false)$/i.test(o.active ?? '1') ? '0' : '1';
   o.role = /^(head|manager)$/i.test(o.role || '') ? 'head' : 'bro'; o.fails ??= '0'; o.locked_until ??= '0'; o.created_at ??= String(now());
-  if (/^\d{4}$/.test(o.pin || '')) o.pin = hash(o.pin);
+  // A new PIN typed by hand also opens a locked number. A sheet can drop the first zeros of a PIN.
+  if (/^\d{1,4}$/.test(o.pin || '')) { o.pin = hash(o.pin.padStart(4, '0')); o.fails = '0'; o.locked_until = '0'; }
   return JSON.stringify(o) !== was;
 }
 
@@ -193,9 +197,12 @@ function process_(versionId) {
 if (!CLOUD) for (const v of all(`SELECT id FROM versions WHERE state='processing'`)) process_(v.id);
 
 /* ---------- data for screens ---------- */
+// own: the employee started this project, not the manager. hidden: no manager was added yet, so only the employee sees it.
+const OWN = `EXISTS(SELECT 1 FROM history h WHERE h.video_id=v.id AND h.user_id=v.assignee_id AND h.text='Started')`;
 const LIST = `
 SELECT v.id, v.title, v.category, v.status, v.deadline, v.urgent, v.assignee_id, v.created_at, v.updated_at,
   v.raw_link, v.raw_name, v.raw_size, v.got_at, v.insta_at, v.insta_link, v.approved_at, u.name AS bro,
+  v.hidden, v.manager_id, (SELECT name FROM users m WHERE m.id=v.manager_id) AS manager, ${OWN} AS own,
   (SELECT MAX(n) FROM versions x WHERE x.video_id=v.id AND x.submitted_at IS NOT NULL) AS version,
   (SELECT x.id FROM versions x WHERE x.video_id=v.id AND x.submitted_at IS NOT NULL ORDER BY n DESC LIMIT 1) AS version_id,
   (SELECT x.submitted_at FROM versions x WHERE x.video_id=v.id AND x.submitted_at IS NOT NULL ORDER BY n DESC LIMIT 1) AS submitted_at,
@@ -213,7 +220,12 @@ function withDownloads(rows) {
 }
 
 const getVideo = id => one('SELECT * FROM videos WHERE id=?', Number(id)) || fail(404, 'Video not found');
-const canSee = (u, v) => u.role === 'head' || v.assignee_id === u.id;
+const canSee = (u, v) => u.role === 'head' ? !v.hidden : v.assignee_id === u.id;
+const isOwn = v => !!one(`SELECT ${OWN} AS own FROM videos v WHERE v.id=?`, v.id).own;
+const finished = v => ['approved', 'posted'].includes(v.status);
+const manager = id => one(`SELECT id,name FROM users WHERE id=? AND role='head' AND active=1`, Number(id)) || fail(400, 'Choose a manager');
+// Who hears about a project: the manager who was added to it, or every manager.
+const headsOf = v => { const m = v.manager_id && one(`SELECT id FROM users WHERE id=? AND role='head' AND active=1`, v.manager_id); return m ? [m.id] : heads(); };
 function mine(u, id) { const v = getVideo(id); need(canSee(u, v), 'This video is not yours', 403); return v; }
 function headOnly(u) { need(u.role === 'head', 'Only the manager can do this', 403); }
 function assignee(u, v) { need(v.assignee_id === u.id, 'This video is not yours', 403); }
@@ -335,8 +347,8 @@ route('POST', '/api/profile', ({ user, body }) => {
 
 route('GET', '/api/ping', ({ user }) => ({ rev: CLOUD ? cloud.rev : rev, uid: user.id, unread: one('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND read=0', user.id).c,
   // how many videos are waiting for this person
-  projects: user.role === 'head' ? one(`SELECT COUNT(*) c FROM videos WHERE status IN ('review','approved')`).c : one(`SELECT COUNT(*) c FROM videos WHERE status='changes' AND assignee_id=?`, user.id).c,
-  raw: user.role === 'head' ? 0 : one(`SELECT COUNT(*) c FROM videos WHERE status='editing' AND assignee_id=?`, user.id).c }));
+  projects: user.role === 'head' ? one(`SELECT COUNT(*) c FROM videos WHERE status IN ('review','approved')`).c : one(`SELECT COUNT(*) c FROM videos v WHERE v.assignee_id=? AND (v.status='changes' OR (v.status='editing' AND ${OWN}))`, user.id).c,
+  raw: user.role === 'head' ? 0 : one(`SELECT COUNT(*) c FROM videos v WHERE v.status='editing' AND v.assignee_id=? AND NOT ${OWN}`, user.id).c }));
 route('GET', '/api/notifications', ({ user }) => all(
   `SELECT n.id,n.text,n.at,n.read,n.video_id,n.task_id,COALESCE(v.title,c.name) AS title FROM notifications n LEFT JOIN videos v ON v.id=n.video_id
    LEFT JOIN tasks t ON t.id=n.task_id LEFT JOIN clients c ON c.id=t.client_id WHERE n.user_id=? ORDER BY n.id DESC LIMIT 60`, user.id));
@@ -352,11 +364,12 @@ route('POST', '/api/push', ({ user, body }) => {
 route('GET', '/api/users', ({ user }) => {
   headOnly(user);
   return all(`SELECT u.id,u.name,u.phone,u.role,u.active,
-    (SELECT COUNT(*) FROM videos v WHERE v.assignee_id=u.id AND v.status IN ('editing','changes')) AS working,
+    (SELECT COUNT(*) FROM videos v WHERE v.assignee_id=u.id AND v.hidden=0 AND v.status IN ('editing','changes')) AS working,
     (SELECT COUNT(*) FROM videos v WHERE v.assignee_id=u.id AND v.status IN ('approved','posted')) AS approved,
     (SELECT COUNT(*) FROM push p WHERE p.user_id=u.id) AS devices
     FROM users u ORDER BY u.role DESC, u.active DESC, u.name`);
 });
+route('GET', '/api/managers', () => all(`SELECT id,name FROM users WHERE role='head' AND active=1 ORDER BY name`));
 route('GET', '/api/employees', ({ user }) => { headOnly(user); return all(`SELECT id,name FROM users WHERE role='bro' AND active=1 ORDER BY name`); });
 const phoneFree = (phone, id = 0) => need(!one('SELECT 1 FROM users WHERE phone=? AND id<>?', phone, id), 'This phone number is already used');
 route('POST', '/api/users', ({ user, body }) => {
@@ -418,7 +431,7 @@ route('PUT', '/api/uploads/:id', async ({ user, p, req, url }) => {
 
 // videos
 route('GET', '/api/videos', ({ user }) => withDownloads(user.role === 'head'
-  ? all(`${LIST} ORDER BY v.updated_at DESC`)
+  ? all(`${LIST} WHERE v.hidden=0 ORDER BY v.updated_at DESC`)
   : all(`${LIST} WHERE v.assignee_id=? ORDER BY v.updated_at DESC`, user.id)));
 route('GET', '/api/raw', () => withDownloads(all(
   `${LIST} WHERE (v.raw_link IS NOT NULL OR v.raw_file IS NOT NULL) AND v.status IN ('raw','editing') ORDER BY v.status='editing', v.urgent DESC, v.deadline IS NULL, v.deadline, v.id`)));
@@ -453,14 +466,28 @@ route('POST', '/api/videos', ({ user, body }) => {
 route('POST', '/api/own', ({ user, body }) => {
   need(user.role === 'bro', 'Only employees upload edits', 403);
   const title = str(body.title, 120); need(title, 'Enter a file name');
-  const r = run(`INSERT INTO videos(title,category,status,assignee_id,created_at,updated_at) VALUES(?,?,'editing',?,?,?)`, title, cat(body.category), user.id, now(), now());
-  log(r.lastInsertRowid, user.id, 'Started'); changed();
-  return { id: Number(r.lastInsertRowid) };
+  const category = cat(body.category), m = body.manager_id ? manager(body.manager_id) : null;
+  const id = Number(run(`INSERT INTO videos(title,category,status,assignee_id,hidden,created_at,updated_at) VALUES(?,?,'editing',?,1,?,?)`, title, category, user.id, now(), now()).lastInsertRowid);
+  log(id, user.id, 'Started'); if (m) addManager(user, getVideo(id), m);
+  changed(); return { id };
+});
+function addManager(user, v, m) {
+  if (v.manager_id === m.id && !v.hidden) return;
+  run('UPDATE videos SET manager_id=?, hidden=0, updated_at=? WHERE id=?', m.id, now(), v.id);
+  log(v.id, user.id, `Added ${m.name}`); notify([m.id], v, `${user.name} added you to this project`);
+}
+route('PUT', '/api/videos/:id/manager', ({ user, body, p }) => {
+  const v = getVideo(p[0]); assignee(user, v); need(isOwn(v) && !finished(v), 'You cannot change the manager here');
+  addManager(user, v, manager(body.manager_id)); changed(); return {};
 });
 route('GET', '/api/videos/:id', ({ user, p }) => detail(user, p[0]));
 route('PATCH', '/api/videos/:id', ({ user, body, p }) => {
-  headOnly(user);
-  const v = getVideo(p[0]);
+  const v = mine(user, p[0]);
+  if (user.role === 'bro') { // an employee can only rename
+    const title = str(body.title, 120); need(title, 'Enter a file name');
+    if (title !== v.title) { run('UPDATE videos SET title=?, updated_at=? WHERE id=?', title, now(), v.id); log(v.id, user.id, `Renamed to ${title}`); }
+    changed(); return {};
+  }
   const title = body.title !== undefined ? str(body.title, 120) : v.title; need(title, 'Enter a file name');
   let { assignee_id, status } = v;
   if (body.assignee_id !== undefined && Number(body.assignee_id || 0) !== (assignee_id || 0)) {
@@ -496,8 +523,9 @@ route('POST', '/api/give', ({ user, body }) => {
   changed(); return { given: given.length };
 });
 route('DELETE', '/api/videos/:id', ({ user, p }) => {
-  headOnly(user);
-  const v = getVideo(p[0]);
+  const v = mine(user, p[0]);
+  // An employee can delete what they started, until it is approved.
+  if (user.role === 'bro') { need(isOwn(v), 'Only the manager can delete this', 403); need(!finished(v), 'This is approved. Ask the manager to delete it', 403); }
   const files = [v.raw_file, ...all('SELECT file,play,thumb,script_file FROM versions WHERE video_id=?', v.id).flatMap(x => Object.values(x))];
   run('DELETE FROM videos WHERE id=?', v.id);
   files.forEach(unlink); changed(); return {};
@@ -586,13 +614,16 @@ route('POST', '/api/videos/:id/submit', ({ user, p, body }) => {
   const title = body.title === undefined ? v.title : str(body.title, 120); need(title, 'Enter a file name');
   const category = cat(body.category === undefined ? v.category : body.category);
   if (d.n > 1) need(body.confirm === true, 'Confirm that all changes are done');
+  if (v.hidden) need(body.manager_id, 'Add a manager first');
+  const m = v.hidden ? manager(body.manager_id) : null;
   tx(() => {
     run(`UPDATE notes SET state='done', reply=NULL WHERE video_id=? AND state='open'`, v.id);
     run('UPDATE versions SET submitted_at=? WHERE id=?', now(), d.id);
     run('UPDATE videos SET title=?, category=? WHERE id=?', title, category, v.id);
+    if (m) { run('UPDATE videos SET manager_id=?, hidden=0 WHERE id=?', m.id, v.id); log(v.id, user.id, `Added ${m.name}`); }
     touch(v.id, 'review'); log(v.id, user.id, `Sent V${d.n}`);
   });
-  notify(heads(), { id: v.id, title }, `${user.name} sent V${d.n}`);
+  notify(m ? [m.id] : headsOf(v), { id: v.id, title }, `${user.name} sent V${d.n}`);
   changed(); return {};
 });
 
@@ -700,8 +731,8 @@ function categoriesFor(u) {
 }
 const TASK = 'SELECT t.*, c.name AS client FROM tasks t JOIN clients c ON c.id=t.client_id';
 function taskOf(u, id) {
-  const t = one(`${TASK} WHERE t.id=?`, Number(id)) || fail(404, 'Task not found');
-  need(isMember(u, t.id), 'This task is not yours', 403); return t;
+  const t = one(`${TASK} WHERE t.id=?`, Number(id)) || fail(404, 'Group not found');
+  need(isMember(u, t.id), 'This group is not yours', 403); return t;
 }
 function taskData(u, t, month) {
   const [y, m] = month.split('-').map(Number), from = +new Date(y, m - 1, 1), to = +new Date(y, m, 1), thisMonth = month === monthOf(now());
@@ -709,10 +740,10 @@ function taskData(u, t, month) {
   const qty = (one('SELECT qty FROM task_qty WHERE task_id=? AND month<=? ORDER BY month DESC LIMIT 1', t.id, month) || one('SELECT qty FROM task_qty WHERE task_id=? ORDER BY month LIMIT 1', t.id)).qty;
   const inClient = 'v.category IN (SELECT name FROM categories WHERE client_id=?)';
   const show = v => u.role === 'head' || v.assignee_id === u.id
-    ? { id: v.id, title: v.title, category: v.category, status: v.status, bro: v.bro, assignee_id: v.assignee_id, version: v.version, approved_at: v.approved_at, version_id: v.version_id, open: true }
+    ? { ...v, raw_link: undefined, open: true }
     : { title: v.title, category: v.category, status: v.status, bro: v.bro, assignee_id: v.assignee_id, version: v.version, approved_at: v.approved_at };
   const done = all(`${LIST} WHERE ${inClient} AND v.status IN ('approved','posted') AND v.approved_at>=? AND v.approved_at<? ORDER BY v.approved_at DESC`, t.client_id, from, to).map(show);
-  const work = thisMonth ? all(`${LIST} WHERE ${inClient} AND v.status IN ('review','changes','editing','raw') ORDER BY CASE v.status WHEN 'review' THEN 0 WHEN 'changes' THEN 1 WHEN 'editing' THEN 2 ELSE 3 END, v.updated_at DESC`, t.client_id).map(show) : [];
+  const work = thisMonth ? all(`${LIST} WHERE ${inClient} AND (v.hidden=0 OR v.assignee_id=?) AND v.status IN ('review','changes','editing','raw') ORDER BY CASE v.status WHEN 'review' THEN 0 WHEN 'changes' THEN 1 WHEN 'editing' THEN 2 ELSE 3 END, v.updated_at DESC`, t.client_id, u.id).map(show) : [];
   const members = all('SELECT u.id,u.name,u.role FROM task_members m JOIN users u ON u.id=m.user_id WHERE m.task_id=? AND u.active=1 ORDER BY u.name', t.id)
     .map(x => ({ ...x, done: done.filter(v => v.assignee_id === x.id).length }));
   return { id: t.id, client: t.client, service: t.service, qty, month, first: monthOf(t.created_at), now: monthOf(now()), done, work, members,
@@ -737,7 +768,7 @@ function saveTask(body, t) {
     let cid = t?.client_id ?? same?.id;
     if (t) { need(!same || same.id === cid, `${name} already exists`); run('UPDATE clients SET name=? WHERE id=?', name, cid); }
     cid ??= Number(run('INSERT INTO clients(name) VALUES(?)', name).lastInsertRowid);
-    need(!one('SELECT 1 FROM tasks WHERE client_id=? AND service=? AND id<>?', cid, service, t?.id ?? 0), `${name} already has this task`);
+    need(!one('SELECT 1 FROM tasks WHERE client_id=? AND service=? AND id<>?', cid, service, t?.id ?? 0), `${name} already has this group`);
     let tid = t?.id;
     if (t) run('UPDATE tasks SET service=? WHERE id=?', service, tid);
     else tid = Number(run('INSERT INTO tasks(client_id,service,created_at) VALUES(?,?,?)', cid, service, now()).lastInsertRowid);
@@ -759,7 +790,7 @@ function dropTag(name) {
   if (one('SELECT 1 FROM videos WHERE category=?', name)) run('UPDATE categories SET client_id=NULL WHERE name=?', name);
   else run('DELETE FROM categories WHERE name=?', name);
 }
-const tellTask = r => { if (r.added.length) notify(r.added, { task_id: r.id, title: r.client }, `New task, ${r.qty} videos a month`); };
+const tellTask = r => { if (r.added.length) notify(r.added, { task_id: r.id, title: r.client }, `New group, ${r.qty} videos a month`); };
 route('POST', '/api/tasks', ({ user, body }) => { headOnly(user); const r = saveTask(body); tellTask(r); changed(); return { id: r.id }; });
 route('PUT', '/api/tasks/:id', ({ user, p, body }) => { headOnly(user); const r = saveTask(body, taskOf(user, p[0])); tellTask(r); changed(); return {}; });
 // Videos stay. The client's tags stay too, free to be used by another client.
