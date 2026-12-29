@@ -61,6 +61,22 @@ async function online(H, E, V, x, F) {
     await H('PATCH', `/api/videos/${n}`, { urgent: true }); assert.equal((await o('PATCH', `/api/videos/${n}`, { deadline: '2027-01-01' })).s, 200);
     const z = await H('GET', `/api/videos/${n}`); assert.deepEqual([z.title, z.urgent, z.deadline], ['Renamed', 1, '2027-01-01']); await H('DELETE', `/api/videos/${n}`);
   } finally { old.kill(); }
+  // a slow Sheet: others see a message at once, many messages are saved in one trip, and nothing is lost when another server saves too
+  const quick = boot(3194, 60000); try {
+    const w = () => { const f = async (m, u, b) => { const r = await fetch('http://127.0.0.1:3194' + u, { method: m, headers: { 'x-ctrl': '1', cookie: f.c || '' }, body: b && JSON.stringify(b) }); const k = r.headers.getSetCookie().map(x => x.split(';')[0]); if (/login/.test(u)) f.c = k.join('; '); assert.equal(r.status, 200, `${m} ${u}`); return r.json(); }; return f; }, h = w(), e = w();
+    for (let i = 0; ; i++) try { await h('POST', '/api/login', { phone: START[0].phone, pin: START[0].pin }); break; } catch (x) { if (i > 50) throw x; await new Promise(r => setTimeout(r, 100)); }
+    await e('POST', '/api/login', { phone: START[1].phone, pin: START[1].pin });
+    const q = (await E('POST', '/api/own', { title: 'Quick', category: 'Oral oncology', manager_id: 1 })).id, C = `/api/videos/${q}/chat`; await h('POST', C, { type: 'text', text: 'm0' });
+    G.delay = 700; let t = Date.now(); const all = ['m1', 'm2', 'm3', 'm4', 'm5'].map(x => h('POST', C, { type: 'text', text: x, cid: x })); await new Promise(r => setTimeout(r, 100));
+    t = Date.now(); const seen = (await e('GET', C)).msgs; assert.equal(seen.length, 6); assert.ok(Date.now() - t < 300, `reading took ${Date.now() - t}`);
+    await e('POST', `/api/chat/${seen[1].id}/mark`, { mark: 'yes' }); await Promise.all(all); assert.ok(Date.now() - t < 2800, `saving took ${Date.now() - t}`); assert.equal(G.tab('chat').d.filter(r => r.includes('m5')).length, 1);
+    t = Date.now(); await e('POST', `${C}/seen`, { at: seen.at(-1).at }); assert.ok(Date.now() - t < 300); // read marks do not wait
+    G.delay = 60; await Promise.all([...['x1', 'x2', 'x3'].map(x => h('POST', C, { type: 'text', text: x })), ...['y1', 'y2', 'y3'].map(x => E('POST', C, { type: 'text', text: x }))]); G.delay = 0;
+    const end = (await H('GET', C)).msgs; assert.equal(end.length, 12); assert.equal(new Set(end.map(m => m.id)).size, 12); assert.equal(end.find(m => m.text === 'm1').id, seen[1].id); assert.deepEqual(end.find(m => m.text === 'm1').marks, ['yes']);
+    // the Sheet does not answer: the sender is told, and nothing half-saved stays
+    const ok = G.props.secret; G.props.secret = 'other'; const bad = await fetch('http://127.0.0.1:3194' + C, { method: 'POST', headers: { 'x-ctrl': '1', cookie: h.c }, body: JSON.stringify({ type: 'text', text: 'lost' }) }); assert.equal(bad.status, 503); G.props.secret = ok;
+    assert.ok(!(await h('GET', C)).msgs.some(m => m.text === 'lost')); await h('POST', C, { type: 'text', text: 'again' }); await H('DELETE', `/api/videos/${q}`);
+  } finally { G.delay = 0; quick.kill(); }
   // tickets cannot be faked or used by someone else, and the script needs its secret
   await E('POST', `${V}/script`, { uploadId: 'abc.def' }, 400); const id = await up(E, F('s.txt')); await H('POST', '/api/uploads/at', { id }, 400);
   assert.equal((await (await fetch(G.url, { method: 'POST', body: JSON.stringify({ op: 'load', secret: 'no' }) })).json()).error, 'Wrong secret');

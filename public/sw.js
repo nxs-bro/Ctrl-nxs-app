@@ -1,4 +1,4 @@
-// Notifications only. Pages always come from the server, so nobody sees old data.
+// Notifications only. Pages are never kept here.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 // Something shared from another app is kept here until the user has chosen a project.

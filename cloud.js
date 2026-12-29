@@ -1,5 +1,5 @@
 // Online mode: the database lives in a Google Sheet and the files in Google Drive.
-// The app works on an in-memory SQLite copy. After each request the changed rows are saved to the Sheet;
+// The app works on an in-memory SQLite copy, and the changed rows are saved to the Sheet;
 // if someone else saved first, the copy is read again and the request runs again.
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 
 const SHEET = process.env.CTRL_SHEET_URL, SECRET = process.env.CTRL_SECRET || '';
 const GOOGLE = process.env.CTRL_GOOGLE || 'https://www.googleapis.com';
-const FRESH = Number(process.env.CTRL_FRESH || 6000); // how long a copy is used before asking the Sheet again
+const FRESH = Number(process.env.CTRL_FRESH || 60000); // how old the copy may be when it answers; open pages check the Sheet much more often
 const TABLES = ['users', 'sessions', 'clients', 'categories', 'videos', 'versions', 'downloads', 'notes', 'chat', 'chat_marks', 'chat_seen', 'chat_final', 'saved', 'tasks', 'task_members', 'task_qty', 'history', 'notifications', 'online', 'push', 'settings'];
 export const CLOUD = !!SHEET;
 
@@ -67,11 +67,6 @@ export function connect({ db, Fail, seed, fixUser }) {
     rev = d.rev; at = Date.now(); mark = fixed.length ? -1 : writes();
     seed();
   }
-  async function refresh(age, min = 0, all = false) {
-    if (!all && rev >= 0 && Date.now() - at < age && rev >= min) return;
-    const d = await call('load', { rev: all ? -1 : rev });
-    if (d.same) at = Date.now(); else load(d);
-  }
 
   /* ---------- where each file belongs in Drive ---------- */
   const clean = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim() || 'Untitled';
@@ -114,36 +109,85 @@ export function connect({ db, Fail, seed, fixUser }) {
     for (const id of savedFiles.keys()) if (!f.has(id)) jobs.push({ id, trash: true });
     return { send: { tables, jobs, overview: tables.some(t => ['users', 'clients', 'categories', 'videos', 'versions'].includes(t.name)) ? overview() : undefined }, next, f, d };
   }
-  async function save() {
-    const c = changes(); if (!c) return true;
-    const n = writes(), r = await call('commit', { base: rev, ...c.send });
-    if (r.conflict) { load(r); return false; }
-    rev = r.rev; at = Date.now(); saved = c.next; savedFiles = c.f; savedFolders = c.d; mark = n;
-    return true;
+
+  /* ---------- requests ----------
+     The Sheet needs seconds, so nobody waits for it without a reason:
+     - reading is answered from the copy;
+     - a change goes into the copy at once, and everything that came in meanwhile is saved in one trip.
+       The person who made the change gets the answer when it is really in the Sheet. */
+  let queue = [], broken = false, lazyAt = 0, beating = false;
+  const dirty = () => broken || writes() !== mark;
+  let line = Promise.resolve();
+  const lock = fn => { const r = line.then(fn); line = r.catch(() => {}); return r; }; // one trip to the Sheet at a time
+
+  function apply(e) {
+    const n = writes(); e.err = null;
+    try { e.out = e.work(); } catch (x) { e.err = x; if (!(x instanceof Fail)) { e.bad = true; if (writes() !== n) broken = true; } }
+    e.wrote = writes() !== n;
+  }
+  // After reading new data, everything that is not saved yet is done again on top of it.
+  function replay() { for (const e of queue) apply(e); const bad = queue.filter(e => e.bad); queue = queue.filter(e => !e.bad); bad.forEach(e => e.no?.(e.err)); }
+  const drop = x => { rev = -1; broken = false; lazyAt = 0; queue.splice(0).forEach(e => e.no?.(x)); };
+  async function reset() { const d = await call('load', { rev: -1 }); broken = false; load(d); replay(); }
+
+  async function flush() {
+    if (rev < 0) return;
+    try {
+      for (let clash = 0; ;) {
+        if (broken) await reset();
+        const c = changes(); if (!c) break;
+        if (clash > 6) fail(503, 'Someone else is saving. Try again');
+        const n = writes(), count = queue.length, t = Date.now(), r = await call('commit', { base: rev, ...c.send });
+        if (r.conflict) { clash++; load(r); replay(); continue; }
+        rev = r.rev; at = t; saved = c.next; savedFiles = c.f; savedFolders = c.d; mark = n; clash = 0;
+        queue.splice(0, count).forEach(e => e.ok?.());
+      }
+      lazyAt = 0; queue.splice(0).forEach(e => e.ok?.());
+    } catch (x) { if (!(x instanceof Fail)) console.error(x); drop(x); }
+  }
+  async function sync() {
+    const t = Date.now();
+    try {
+      if (broken) await reset();
+      else { const d = await call('load', { rev }); if (!d.same) { load(d); replay(); } }
+      at = t;
+    } catch (x) { if (rev < 0) drop(x); throw x; }
+    if (dirty()) await flush(); // a PIN typed by hand is hidden at once
+  }
+  // Work that nobody waits for. Vercel keeps the server awake for it.
+  function later(p) {
+    p = p.catch(x => { if (!(x instanceof Fail)) console.error(x); });
+    const keep = globalThis[Symbol.for('@vercel/request-context')]?.get?.()?.waitUntil;
+    if (keep) keep(p); else if (process.env.VERCEL) return p;
   }
 
-  /* ---------- one request at a time on the copy ---------- */
-  let line = Promise.resolve();
-  const lock = fn => { const r = line.then(fn); line = r.catch(() => {}); return r; };
-  function run({ req, res, work }) {
-    const read = req.method === 'GET', min = Number(/(?:^|;\s*)ctrl_rev=(\d+)/.exec(req.headers.cookie || '')?.[1] || 0);
-    return lock(async () => {
-      try {
-        await refresh(FRESH, min);
-        for (let i = 0; ; i++) {
-          let out, err; const before = rev;
-          try { out = await work(); } catch (e) { if (!(e instanceof Fail)) throw e; err = e; }
-          // Before refusing a login, read the whole Sheet: Google does not always report an edit made by hand.
-          if (err?.code === 401 && i === 0 && /^\/api\/login\b/.test(req.url)) { await refresh(0, 0, true); continue; }
-          // Another server may have saved a moment ago, so look again before saying no.
-          if (err && i === 0 && writes() === mark && (!read || [401, 403, 404].includes(err.code))) { await refresh(0); if (rev !== before) continue; }
-          if (!await save()) { if (i < 5) continue; fail(503, 'Someone else is saving. Try again'); }
-          if (rev !== before) res.setHeader('Set-Cookie', [...[res.getHeader('Set-Cookie') || []].flat(), `ctrl_rev=${rev}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`]);
-          if (err) throw err;
-          return out;
-        }
-      } catch (e) { if (!(e instanceof Fail) || e.code === 503) rev = -1; throw e; }
-    });
+  // soft: chat and the like; others may see it a moment before it is saved. lazy: saved together with the next change.
+  async function run({ req, res, work, soft = false, lazy = false, beat = false }) {
+    const read = req.method === 'GET', start = Date.now(), min = Number(/(?:^|;\s*)ctrl_rev=(\d+)/.exec(req.headers.cookie || '')?.[1] || 0), e = { work, soft };
+    const old = () => rev < 0 || broken || (at < start && (at <= start - FRESH || rev < min));
+    for (let i = 0; ; i++) {
+      if (old()) await lock(() => old() && sync());
+      else if (read && !soft && i < 4 && queue.some(x => !x.soft)) await lock(flush);
+      else break;
+      if (i > 6) fail(503, 'Google Sheet did not answer. Try again');
+    }
+    apply(e);
+    // Before refusing a login, read the whole Sheet: Google does not always report an edit made by hand.
+    if (e.err?.code === 401 && /^\/api\/login\b/.test(req.url)) { broken = true; await lock(() => broken && sync()); apply(e); }
+    // Another server may have saved a moment ago, so look again before saying no.
+    else if (e.err && !e.bad && !e.wrote && (!read || [401, 403, 404].includes(e.err.code))) { const was = rev; await lock(sync); if (rev !== was) apply(e); }
+    const answer = () => {
+      if (rev > min && !e.out?.file) res.setHeader('Set-Cookie', [...[res.getHeader('Set-Cookie') || []].flat(), `ctrl_rev=${rev}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''}`]);
+      if (e.err) throw e.err;
+      return e.out;
+    };
+    if (e.bad) throw e.err;
+    if (lazy && FRESH) { if (e.wrote) { e.soft = true; queue.push(e); lazyAt ||= Date.now(); } }
+    else if (read ? e.wrote : dirty()) await new Promise((ok, no) => { Object.assign(e, { ok, no }); queue.push(e); lock(flush); });
+    if (beat && FRESH && !beating && (lazyAt ? Date.now() - lazyAt > 10000 : Date.now() - at > Math.min(6000, FRESH))) {
+      beating = true; await later(lock(() => lazyAt ? flush() : sync()).finally(() => { beating = false; }));
+    }
+    return answer();
   }
 
   /* ---------- Drive ---------- */
@@ -215,5 +259,5 @@ export function connect({ db, Fail, seed, fixUser }) {
     res.writeHead(r.status, h);
     await pipeline(Readable.fromWeb(r.body), res).catch(() => {});
   }
-  return { run, ready: () => lock(() => refresh(FRESH)), get rev() { return rev; }, open, startUpload, uploadAt, finishUpload, sendDrive, saveLater: () => lock(() => rev >= 0 ? save() : true) };
+  return { run, later, get rev() { return dirty() ? `${rev}+${writes()}` : rev; }, open, startUpload, uploadAt, finishUpload, sendDrive, saveLater: () => lock(flush) };
 }

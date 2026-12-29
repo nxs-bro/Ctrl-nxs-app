@@ -767,6 +767,8 @@ const kindOf = k => { need(KINDS.includes(k), 'Choose what it is for'); return k
 // What a screen gets: never the stored file name, only a short key that changes with the file.
 const show = ({ file, cid, ...x }) => ({ ...x, k: file ? tokenHash(file).slice(0, 12) : null });
 const savedAs = x => one(`SELECT id,note FROM saved WHERE (file IS NOT NULL AND file=?) OR (url IS NOT NULL AND url=? AND (type<>'color' OR text=?))`, x.file, x.url, x.text);
+// Online a message can be seen before it is saved, so its number must never change or be used twice.
+const newId = req => CLOUD ? req.newId ??= now() * 1000 + crypto.randomInt(1000) : null;
 function getChat(u, id) { const m = one('SELECT * FROM chat WHERE id=?', Number(id)) || fail(404, 'This message was deleted'); return { m, v: mine(u, m.video_id) }; }
 const others = (u, v) => [...(v.hidden ? [] : headsOf(v)), v.assignee_id].filter(x => x && x !== u.id);
 
@@ -778,7 +780,7 @@ route('GET', '/api/videos/:id/chat', ({ user, p }) => {
   return { msgs, told: one('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND video_id=? AND chat=1 AND read=0', user.id, v.id).c, finals: all('SELECT * FROM chat_final WHERE video_id=?', v.id).map(show), seen: one('SELECT at FROM chat_seen WHERE video_id=? AND user_id=?', v.id, user.id)?.at || 0,
     title: v.title, with: all(`SELECT u.id,u.name,o.at FROM users u LEFT JOIN online o ON o.user_id=u.id WHERE u.id IN (${others(user, v).join() || 0}) ORDER BY u.id`) };
 });
-route('POST', '/api/videos/:id/chat', ({ user, p, body }) => {
+route('POST', '/api/videos/:id/chat', ({ user, p, body, req }) => {
   const v = mine(user, p[0]), cid = str(body.cid, 40) || null;
   // Sent again after a lost connection: it is already here.
   const same = cid && one('SELECT id FROM chat WHERE video_id=? AND user_id=? AND cid=?', v.id, user.id, cid); if (same) return { id: same.id };
@@ -798,8 +800,8 @@ route('POST', '/api/videos/:id/chat', ({ user, p, body }) => {
   }
   need(x.text, 'Write a message');
   const at = Math.max(now(), (one('SELECT MAX(at) AS at FROM chat WHERE video_id=?', v.id).at || 0) + 1);
-  const id = Number(run(`INSERT INTO chat(video_id,user_id,cid,kind,state,reply_to,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    v.id, user.id, cid, kind, !kind ? null : user.role === 'head' ? 'approved' : 'wait', to, at, ...itemOf(x).map(y => y ?? null)).lastInsertRowid);
+  const id = Number(run(`INSERT INTO chat(id,video_id,user_id,cid,kind,state,reply_to,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    newId(req), v.id, user.id, cid, kind, !kind ? null : user.role === 'head' ? 'approved' : 'wait', to, at, ...itemOf(x).map(y => y ?? null)).lastInsertRowid);
   if (kind && user.role === 'head') run(`INSERT INTO chat_marks VALUES(?,?,'yes',?)`, id, user.id, now());
   tellChat(others(user, v), v, `${user.name}: ${kind ? `${kind}, ` : ''}${x.text.slice(0, 120)}${x.type === 'color' && x.text !== x.url ? ` ${x.url}` : ''}`);
   changed(); return { id };
@@ -824,13 +826,13 @@ route('POST', '/api/chat/:id/mark', ({ user, p, body }) => {
   }
   changed(); return {};
 });
-route('POST', '/api/chat/:id/final', ({ user, p }) => {
+route('POST', '/api/chat/:id/final', ({ user, p, req }) => {
   headOnly(user); const { m, v } = getChat(user, p[0]); need(m.kind && m.state === 'approved', 'Approve it first');
   if (one('SELECT 1 FROM chat_final WHERE chat_id=?', m.id)) return {};
   // One final music, grade and reference. Colours can be many: one for each element.
   const old = m.kind === COLOUR ? null : one('SELECT * FROM chat_final WHERE video_id=? AND kind=?', v.id, m.kind);
   if (old) run('DELETE FROM chat_final WHERE id=?', old.id);
-  run(`INSERT INTO chat_final(video_id,kind,chat_id,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, v.id, m.kind, m.id, now(), ...itemOf(m));
+  run(`INSERT INTO chat_final(id,video_id,kind,chat_id,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, newId(req), v.id, m.kind, m.id, now(), ...itemOf(m));
   dropFiles([old?.file]); log(v.id, user.id, `Final ${m.kind.toLowerCase()}: ${m.text.slice(0, 120)}`);
   tellChat(others(user, v), v, `${m.kind} is final: ${m.text.slice(0, 120)}`); changed(); return {};
 });
@@ -856,11 +858,11 @@ route('DELETE', '/api/videos/:id/chat', ({ user, p }) => {
   dropFiles(files); changed(); return {};
 });
 // Saved: one shelf for the whole team.
-route('POST', '/api/chat/:id/save', ({ user, p, body }) => {
+route('POST', '/api/chat/:id/save', ({ user, p, body, req }) => {
   const { m, v } = getChat(user, p[0]); need(m.kind, 'Only files and links can be saved');
   const note = str(body.note, 300), old = savedAs(m);
   if (old) run('UPDATE saved SET note=? WHERE id=?', note, old.id);
-  else run(`INSERT INTO saved(user_id,project,note,kind,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.title, note, m.kind, now(), ...itemOf(m));
+  else run(`INSERT INTO saved(id,user_id,project,note,kind,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, newId(req), user.id, v.title, note, m.kind, now(), ...itemOf(m));
   changed(); return {};
 });
 route('GET', '/api/saved', () => all('SELECT s.*, u.name FROM saved s JOIN users u ON u.id=s.user_id ORDER BY s.at DESC, s.id DESC').map(show));
@@ -876,6 +878,13 @@ route('GET', '/api/file/:what/:id', ({ user, p, url }) => {
   need(x.file, 'Not found', 404);
   return { file: x.file, download: url.searchParams.has('dl') ? x.file_name : undefined, cache: 'private, max-age=604800' };
 });
+
+// What does not have to wait for the Google Sheet, see cloud.js.
+for (const r of routes) {
+  const is = (...l) => l.some(([m, u]) => r.method === m && r.re.test(u));
+  r.soft = is(['GET', '/api/me'], ['GET', '/api/ping'], ['GET', '/api/people'], ['GET', '/api/notifications'], ['POST', '/api/notifications/read']) || /\/(chat|final|saved|file)\b/.test(r.re.source);
+  r.lazy = is(['GET', '/api/ping'], ['GET', '/api/people'], ['POST', '/api/videos/1/chat/seen'], ['POST', '/api/notifications/read']); r.beat = is(['GET', '/api/ping']);
+}
 
 /* ---------- client tasks: so many videos a month for one client ----------
    A category belongs to one client. Every approved video in the client's categories counts in the month it was approved. */
@@ -1028,9 +1037,9 @@ export default async function handle(req, res) {
         if (r[0].free && CLOUD) return { later: go }; // talks to Drive, so it does not hold up the others
         const out = go(); mail = outbox; return out;
       };
-      let out = CLOUD ? await cloud.run({ req, res, work }) : await work();
+      let out = CLOUD ? await cloud.run({ req, res, work, ...r[0] }) : await work();
       if (out?.later) out = await out.later();
-      if (mail.length) { if (CLOUD) await sendOut(mail); else sendOut(mail); }
+      if (mail.length) { if (CLOUD) await cloud.later(sendOut(mail)); else sendOut(mail); }
       if (out?.goto) { res.writeHead(302, { Location: out.goto, 'Referrer-Policy': 'no-referrer' }); return res.end(); }
       if (out?.file) {
         if (!CLOUD) return await sendFile(req, res, filePath(out.file), out);
