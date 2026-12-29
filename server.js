@@ -60,11 +60,24 @@ CREATE TABLE IF NOT EXISTS clients(id INTEGER PRIMARY KEY, name TEXT NOT NULL UN
 CREATE TABLE IF NOT EXISTS categories(name TEXT PRIMARY KEY COLLATE NOCASE, client_id INTEGER REFERENCES clients(id) ON DELETE SET NULL);
 CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY, client_id INTEGER NOT NULL REFERENCES clients(id), service TEXT NOT NULL, created_at INTEGER NOT NULL, UNIQUE(client_id, service));
 CREATE TABLE IF NOT EXISTS task_members(task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id), PRIMARY KEY(task_id, user_id));
+CREATE TABLE IF NOT EXISTS chat(
+  id INTEGER PRIMARY KEY, video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id),
+  cid TEXT, type TEXT NOT NULL, kind TEXT, text TEXT NOT NULL, url TEXT, file TEXT, file_name TEXT, size INTEGER, duration REAL, wave TEXT,
+  state TEXT, pin INTEGER NOT NULL DEFAULT 0, reply_to INTEGER, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS chat_marks(chat_id INTEGER NOT NULL REFERENCES chat(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id), mark TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY(chat_id, user_id));
+CREATE TABLE IF NOT EXISTS chat_seen(video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users(id), at INTEGER NOT NULL, PRIMARY KEY(video_id, user_id));
+CREATE TABLE IF NOT EXISTS chat_final(
+  id INTEGER PRIMARY KEY, video_id INTEGER NOT NULL REFERENCES videos(id) ON DELETE CASCADE, kind TEXT NOT NULL, chat_id INTEGER,
+  type TEXT NOT NULL, text TEXT NOT NULL, url TEXT, file TEXT, file_name TEXT, size INTEGER, duration REAL, wave TEXT, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS saved(
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), project TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL,
+  type TEXT NOT NULL, text TEXT NOT NULL, url TEXT, file TEXT, file_name TEXT, size INTEGER, duration REAL, wave TEXT, at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS online(user_id INTEGER PRIMARY KEY REFERENCES users(id), at INTEGER NOT NULL, away INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS task_qty(task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE, month TEXT NOT NULL, qty INTEGER NOT NULL, PRIMARY KEY(task_id, month));
 `);
 // Columns added after the first version of the app.
 for (const [table, col, type] of [['videos', 'got_at', 'INTEGER'], ['videos', 'insta_at', 'INTEGER'], ['videos', 'insta_link', 'TEXT'], ['downloads', 'confirmed', 'INTEGER NOT NULL DEFAULT 0'],
-  ['videos', 'approved_at', 'INTEGER'], ['videos', 'hidden', 'INTEGER NOT NULL DEFAULT 0'], ['videos', 'manager_id', 'INTEGER REFERENCES users(id)'], ['notifications', 'task_id', 'INTEGER REFERENCES tasks(id) ON DELETE CASCADE']])
+  ['videos', 'approved_at', 'INTEGER'], ['videos', 'hidden', 'INTEGER NOT NULL DEFAULT 0'], ['videos', 'manager_id', 'INTEGER REFERENCES users(id)'], ['notifications', 'task_id', 'INTEGER REFERENCES tasks(id) ON DELETE CASCADE'], ['notifications', 'chat', 'INTEGER NOT NULL DEFAULT 0']])
   if (!db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name=?`).get(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
 db.exec(`UPDATE videos SET approved_at=COALESCE((SELECT MIN(h.at) FROM history h WHERE h.video_id=videos.id AND h.text LIKE 'Approved V%'), updated_at) WHERE approved_at IS NULL AND status IN ('approved','posted')`);
 function firstCategories() {
@@ -165,6 +178,14 @@ function notify(userIds, item, text) {
     }
   }
 }
+// Chat: one unread line per project, always showing the newest message.
+function tellChat(userIds, v, text) {
+  for (const uid of new Set(userIds)) {
+    run('DELETE FROM notifications WHERE user_id=? AND video_id=? AND chat=1 AND read=0', uid, v.id);
+    run('INSERT INTO notifications(user_id,video_id,text,at,chat) VALUES(?,?,?,?,1)', uid, v.id, text, now());
+    for (const p of all('SELECT * FROM push WHERE user_id=?', uid)) outbox.push([p, JSON.stringify({ title: v.title, body: text, url: `/#/v/${v.id}/chat`, tag: `c${v.id}` })]);
+  }
+}
 const heads = () => all(`SELECT id FROM users WHERE role='head' AND active=1`).map(u => u.id);
 const bros = () => all(`SELECT id FROM users WHERE role='bro' AND active=1`).map(u => u.id);
 const log = (vid, uid, text) => run('INSERT INTO history(video_id,user_id,text,at) VALUES(?,?,?,?)', vid, uid, text, now());
@@ -246,17 +267,17 @@ function detail(u, id) {
     // Bro learns the verdict only when the head presses Send changes.
     .map(n => ({ ...n, tags: JSON.parse(n.tags), state: u.role === 'bro' && n.state === 'notfixed' ? (n.reply ? 'cant' : 'done') : n.state }));
   const history = all('SELECT h.text, h.at, u.name FROM history h LEFT JOIN users u ON u.id=h.user_id WHERE h.video_id=? ORDER BY h.id DESC', v.id);
-  return { ...row, versions, notes, history };
+  return { ...row, versions, notes, history, chat_new: newChat(u).get(v.id) || 0 };
 }
 
 /* ---------- uploads ---------- */
 const writing = new Set();
 const upPath = id => path.join(FILES, `${id}.part`);
 const sizeOf = f => { try { return fs.statSync(f).size; } catch { return 0; } };
-function claimUpload(u, id, exts) {
+function claimUpload(u, id, exts, media = true) {
   if (CLOUD) {
     const o = cloud.open(id, u); need(o.file, 'Upload is not finished');
-    const ext = path.extname(o.name).toLowerCase(); if (exts) need(exts.includes(ext) && o.kind, `${ext || 'This file type'} is not supported`);
+    const ext = path.extname(o.name).toLowerCase(); if (exts) need(exts.includes(ext) && (o.kind || !media), `${ext || 'This file type'} is not supported`);
     return { ...o, file: o.file + (/^\.[a-z0-9]{1,8}$/.test(ext) ? ext : '') };
   }
   const up = one('SELECT * FROM uploads WHERE id=? AND user_id=?', str(id), u.id) || fail(400, 'Upload the file again');
@@ -326,8 +347,9 @@ route('POST', '/api/login', ({ body, req, res }) => {
   startSession(req, res, u.id);
   return {};
 }, { open: true });
-route('POST', '/api/logout', ({ req, res, body }) => {
+route('POST', '/api/logout', ({ user, req, res, body }) => {
   run('DELETE FROM sessions WHERE token=?', tokenHash(cookie(req)));
+  run('UPDATE online SET at=?, away=1 WHERE user_id=?', now(), user.id);
   if (body.endpoint) run('DELETE FROM push WHERE endpoint=?', str(body.endpoint, 1000));
   for (const a of accounts(req)) run('DELETE FROM sessions WHERE token=?', tokenHash(a.token));
   setCookies(req, res, '', []);
@@ -345,12 +367,21 @@ route('POST', '/api/profile', ({ user, body }) => {
   changed(); return {};
 });
 
-route('GET', '/api/ping', ({ user }) => ({ rev: CLOUD ? cloud.rev : rev, uid: user.id, unread: one('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND read=0', user.id).c,
+// Who has Ctrl open. The Sheet is slow, so online it is written down less often and takes longer to notice that someone left.
+const BEAT = CLOUD ? 120e3 : 15e3, GONE = CLOUD ? 200e3 : 35e3;
+const onlineNow = () => all('SELECT o.user_id AS id FROM online o JOIN users u ON u.id=o.user_id WHERE u.active=1 AND o.away=0 AND o.at>?', now() - GONE).map(x => x.id);
+function here(uid) {
+  const o = one('SELECT * FROM online WHERE user_id=?', uid);
+  if (!o || o.away || o.at < now() - BEAT) run('INSERT INTO online VALUES(?,?,0) ON CONFLICT(user_id) DO UPDATE SET at=excluded.at, away=0', uid, now());
+}
+route('POST', '/api/away', ({ user }) => { run('UPDATE online SET at=?, away=1 WHERE user_id=?', now(), user.id); return {}; });
+route('GET', '/api/people', ({ user }) => { here(user.id); const on = onlineNow(); return all('SELECT u.id,u.name,u.role,o.at FROM users u LEFT JOIN online o ON o.user_id=u.id WHERE u.active=1 ORDER BY u.name').map(u => ({ ...u, on: on.includes(u.id) })).sort((a, b) => b.on - a.on || (b.at || 0) - (a.at || 0)); });
+route('GET', '/api/ping', ({ user }) => (here(user.id), { online: onlineNow(), rev: CLOUD ? cloud.rev : rev, uid: user.id, unread: one('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND read=0', user.id).c,
   // how many videos are waiting for this person
   projects: user.role === 'head' ? one(`SELECT COUNT(*) c FROM videos WHERE status IN ('review','approved')`).c : one(`SELECT COUNT(*) c FROM videos v WHERE v.assignee_id=? AND (v.status='changes' OR (v.status='editing' AND ${OWN}))`, user.id).c,
   raw: user.role === 'head' ? 0 : one(`SELECT COUNT(*) c FROM videos v WHERE v.status='editing' AND v.assignee_id=? AND NOT ${OWN}`, user.id).c }));
 route('GET', '/api/notifications', ({ user }) => all(
-  `SELECT n.id,n.text,n.at,n.read,n.video_id,n.task_id,COALESCE(v.title,c.name) AS title FROM notifications n LEFT JOIN videos v ON v.id=n.video_id
+  `SELECT n.id,n.text,n.at,n.read,n.video_id,n.task_id,n.chat,COALESCE(v.title,c.name) AS title FROM notifications n LEFT JOIN videos v ON v.id=n.video_id
    LEFT JOIN tasks t ON t.id=n.task_id LEFT JOIN clients c ON c.id=t.client_id WHERE n.user_id=? ORDER BY n.id DESC LIMIT 60`, user.id));
 route('POST', '/api/notifications/read', ({ user }) => { run('UPDATE notifications SET read=1 WHERE user_id=?', user.id); return {}; });
 route('POST', '/api/push', ({ user, body }) => {
@@ -430,9 +461,9 @@ route('PUT', '/api/uploads/:id', async ({ user, p, req, url }) => {
 }, { raw: true });
 
 // videos
-route('GET', '/api/videos', ({ user }) => withDownloads(user.role === 'head'
+route('GET', '/api/videos', ({ user }) => { const fresh = newChat(user); return withDownloads(user.role === 'head'
   ? all(`${LIST} WHERE v.hidden=0 ORDER BY v.updated_at DESC`)
-  : all(`${LIST} WHERE v.assignee_id=? ORDER BY v.updated_at DESC`, user.id)));
+  : all(`${LIST} WHERE v.assignee_id=? ORDER BY v.updated_at DESC`, user.id)).map(v => ({ ...v, chat_new: fresh.get(v.id) || 0 })); });
 route('GET', '/api/raw', () => withDownloads(all(
   `${LIST} WHERE (v.raw_link IS NOT NULL OR v.raw_file IS NOT NULL) AND v.status IN ('raw','editing') ORDER BY v.status='editing', v.urgent DESC, v.deadline IS NULL, v.deadline, v.id`)));
 const cat = c => (one('SELECT name FROM categories WHERE name=?', str(c)) || fail(400, 'Choose a category')).name;
@@ -526,9 +557,9 @@ route('DELETE', '/api/videos/:id', ({ user, p }) => {
   const v = mine(user, p[0]);
   // An employee can delete what they started, until it is approved.
   if (user.role === 'bro') { need(isOwn(v), 'Only the manager can delete this', 403); need(!finished(v), 'This is approved. Ask the manager to delete it', 403); }
-  const files = [v.raw_file, ...all('SELECT file,play,thumb,script_file FROM versions WHERE video_id=?', v.id).flatMap(x => Object.values(x))];
+  const files = [v.raw_file, ...all('SELECT file,play,thumb,script_file FROM versions WHERE video_id=?', v.id).flatMap(x => Object.values(x))], chat = chatFiles(v.id);
   run('DELETE FROM videos WHERE id=?', v.id);
-  files.forEach(unlink); changed(); return {};
+  files.forEach(unlink); dropFiles(chat); changed(); return {};
 });
 route('POST', '/api/videos/:id/take', ({ user, p }) => {
   need(user.role === 'bro', 'Only employees take videos', 403);
@@ -720,6 +751,132 @@ route('POST', '/api/videos/:id/reopen', ({ user, p }) => {
   touch(v.id, 'review'); log(v.id, user.id, 'Opened review again'); changed(); return {};
 });
 
+/* ---------- project chat ----------
+   A file, picture or link has a kind and waits for the manager's emoji. A final choice and a saved item are copies,
+   so they stay when the message or the whole chat is deleted. A file goes only when nothing uses it any more. */
+const COLOUR = 'Colour code', KINDS = ['Music', 'Colour grading', 'Reference', COLOUR]; // a colour keeps its hex code in url
+const CHAT_EXT = { music: ['.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg'], image: ['.jpg', '.jpeg', '.png', '.webp', '.gif'] };
+const ITEM = 'type,text,url,file,file_name,size,duration,wave';
+const itemOf = x => ITEM.split(',').map(c => x[c]);
+const chatFiles = vid => all('SELECT file FROM chat WHERE video_id=? AND file IS NOT NULL UNION SELECT file FROM chat_final WHERE video_id=? AND file IS NOT NULL', vid, vid).map(x => x.file);
+function dropFiles(files) {
+  for (const f of new Set(files)) if (f && !one('SELECT 1 FROM chat WHERE file=? UNION ALL SELECT 1 FROM chat_final WHERE file=? UNION ALL SELECT 1 FROM saved WHERE file=?', f, f, f)) unlink(f);
+}
+const newChat = u => new Map(all(`SELECT c.video_id AS id, COUNT(*) AS n FROM chat c LEFT JOIN chat_seen s ON s.video_id=c.video_id AND s.user_id=? WHERE c.user_id<>? AND c.at>COALESCE(s.at,0) GROUP BY c.video_id`, u.id, u.id).map(x => [x.id, x.n]));
+const kindOf = k => { need(KINDS.includes(k), 'Choose what it is for'); return k; };
+// What a screen gets: never the stored file name, only a short key that changes with the file.
+const show = ({ file, cid, ...x }) => ({ ...x, k: file ? tokenHash(file).slice(0, 12) : null });
+const savedAs = x => one(`SELECT id,note FROM saved WHERE (file IS NOT NULL AND file=?) OR (url IS NOT NULL AND url=? AND (type<>'color' OR text=?))`, x.file, x.url, x.text);
+function getChat(u, id) { const m = one('SELECT * FROM chat WHERE id=?', Number(id)) || fail(404, 'This message was deleted'); return { m, v: mine(u, m.video_id) }; }
+const others = (u, v) => [...(v.hidden ? [] : headsOf(v)), v.assignee_id].filter(x => x && x !== u.id);
+
+route('GET', '/api/videos/:id/chat', ({ user, p }) => {
+  const v = mine(user, p[0]), marks = new Map();
+  for (const k of all('SELECT k.chat_id,k.user_id,k.mark FROM chat_marks k JOIN chat c ON c.id=k.chat_id WHERE c.video_id=? ORDER BY k.at', v.id)) { if (!marks.has(k.chat_id)) marks.set(k.chat_id, []); marks.get(k.chat_id).push(k); }
+  const msgs = all('SELECT c.*, u.name FROM chat c JOIN users u ON u.id=c.user_id WHERE c.video_id=? ORDER BY c.at DESC LIMIT 1000', v.id).reverse()
+    .map(m => ({ ...show(m), cid: m.user_id === user.id ? m.cid : undefined, marks: [...new Set((marks.get(m.id) || []).map(k => k.mark))], mine: marks.get(m.id)?.find(k => k.user_id === user.id)?.mark, saved: m.kind ? savedAs(m)?.note : undefined }));
+  return { msgs, told: one('SELECT COUNT(*) c FROM notifications WHERE user_id=? AND video_id=? AND chat=1 AND read=0', user.id, v.id).c, finals: all('SELECT * FROM chat_final WHERE video_id=?', v.id).map(show), seen: one('SELECT at FROM chat_seen WHERE video_id=? AND user_id=?', v.id, user.id)?.at || 0,
+    title: v.title, with: all(`SELECT u.id,u.name,o.at FROM users u LEFT JOIN online o ON o.user_id=u.id WHERE u.id IN (${others(user, v).join() || 0}) ORDER BY u.id`) };
+});
+route('POST', '/api/videos/:id/chat', ({ user, p, body }) => {
+  const v = mine(user, p[0]), cid = str(body.cid, 40) || null;
+  // Sent again after a lost connection: it is already here.
+  const same = cid && one('SELECT id FROM chat WHERE video_id=? AND user_id=? AND cid=?', v.id, user.id, cid); if (same) return { id: same.id };
+  const to = body.to ? one('SELECT id FROM chat WHERE id=? AND video_id=?', Number(body.to), v.id)?.id ?? 0 : null;
+  let x = { type: 'text', text: str(body.text, 4000) }, kind = null;
+  if (body.type !== 'text') {
+    kind = body.type === 'color' ? COLOUR : kindOf(body.kind); need((kind === COLOUR) === (body.type === 'color'), 'Choose what it is for');
+    if (body.saved) x = { ...(one('SELECT * FROM saved WHERE id=?', Number(body.saved)) || fail(404, 'This is not in Saved any more')) };
+    else if (body.type === 'color') { const hex = str(body.url, 7).toUpperCase(); need(/^#[0-9A-F]{6}$/.test(hex), 'Enter a hex code like #F26A1B'); x = { type: 'color', url: hex, text: str(body.text, 300) || hex }; }
+    else if (body.type === 'link') { const url = link(body.url); x = { type: 'link', url, text: str(body.text, 300) || `Link from ${new URL(url).hostname.replace(/^www\./, '')}` }; }
+    else {
+      need(CHAT_EXT[body.type], 'Choose a file');
+      const f = claimUpload(user, body.uploadId, CHAT_EXT[body.type], false), music = body.type === 'music';
+      x = { type: body.type, file: f.file, file_name: f.name, size: f.size, text: str(body.text, 300) || path.parse(f.name).name,
+        duration: music && Number(body.duration) > 0 ? Math.min(86400, Number(body.duration)) : null, wave: music && /^\d{10,80}$/.test(body.wave || '') ? body.wave : null };
+    }
+  }
+  need(x.text, 'Write a message');
+  const at = Math.max(now(), (one('SELECT MAX(at) AS at FROM chat WHERE video_id=?', v.id).at || 0) + 1);
+  const id = Number(run(`INSERT INTO chat(video_id,user_id,cid,kind,state,reply_to,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    v.id, user.id, cid, kind, !kind ? null : user.role === 'head' ? 'approved' : 'wait', to, at, ...itemOf(x).map(y => y ?? null)).lastInsertRowid);
+  if (kind && user.role === 'head') run(`INSERT INTO chat_marks VALUES(?,?,'yes',?)`, id, user.id, now());
+  tellChat(others(user, v), v, `${user.name}: ${kind ? `${kind}, ` : ''}${x.text.slice(0, 120)}${x.type === 'color' && x.text !== x.url ? ` ${x.url}` : ''}`);
+  changed(); return { id };
+});
+route('POST', '/api/videos/:id/chat/seen', ({ user, p, body }) => {
+  const v = mine(user, p[0]), at = Math.min(Number(body.at) || 0, one('SELECT MAX(at) AS at FROM chat WHERE video_id=?', v.id).at || 0);
+  run('INSERT INTO chat_seen VALUES(?,?,?) ON CONFLICT(video_id,user_id) DO UPDATE SET at=MAX(at,excluded.at)', v.id, user.id, at);
+  run('UPDATE notifications SET read=1 WHERE user_id=? AND video_id=? AND chat=1 AND read=0', user.id, v.id);
+  return {};
+});
+// Anyone can put an emoji on anything. On a file or link the manager's emoji is the answer.
+route('POST', '/api/chat/:id/mark', ({ user, p, body }) => {
+  const { m, v } = getChat(user, p[0]); need([null, 'yes', 'no'].includes(body.mark ?? null), 'Bad emoji');
+  run('DELETE FROM chat_marks WHERE chat_id=? AND user_id=?', m.id, user.id);
+  if (body.mark) run('INSERT INTO chat_marks VALUES(?,?,?,?)', m.id, user.id, body.mark, now());
+  if (m.kind && user.role === 'head') {
+    const last = one(`SELECT k.mark FROM chat_marks k JOIN users u ON u.id=k.user_id WHERE k.chat_id=? AND u.role='head' ORDER BY k.at DESC, k.rowid DESC LIMIT 1`, m.id)?.mark;
+    const state = { yes: 'approved', no: 'denied' }[last] || 'wait';
+    run('UPDATE chat SET state=? WHERE id=?', state, m.id);
+    if (state !== 'approved') run('DELETE FROM chat_final WHERE chat_id=?', m.id);
+    if (body.mark && state !== m.state) tellChat(others(user, v), v, `${m.kind} ${state === 'approved' ? 'approved' : 'disapproved'}: ${m.text.slice(0, 120)}`);
+  }
+  changed(); return {};
+});
+route('POST', '/api/chat/:id/final', ({ user, p }) => {
+  headOnly(user); const { m, v } = getChat(user, p[0]); need(m.kind && m.state === 'approved', 'Approve it first');
+  if (one('SELECT 1 FROM chat_final WHERE chat_id=?', m.id)) return {};
+  // One final music, grade and reference. Colours can be many: one for each element.
+  const old = m.kind === COLOUR ? null : one('SELECT * FROM chat_final WHERE video_id=? AND kind=?', v.id, m.kind);
+  if (old) run('DELETE FROM chat_final WHERE id=?', old.id);
+  run(`INSERT INTO chat_final(video_id,kind,chat_id,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, v.id, m.kind, m.id, now(), ...itemOf(m));
+  dropFiles([old?.file]); log(v.id, user.id, `Final ${m.kind.toLowerCase()}: ${m.text.slice(0, 120)}`);
+  tellChat(others(user, v), v, `${m.kind} is final: ${m.text.slice(0, 120)}`); changed(); return {};
+});
+route('DELETE', '/api/final/:id', ({ user, p }) => {
+  headOnly(user); const f = one('SELECT * FROM chat_final WHERE id=?', Number(p[0])) || fail(404, 'Not found'); mine(user, f.video_id);
+  run('DELETE FROM chat_final WHERE id=?', f.id); dropFiles([f.file]); changed(); return {};
+});
+route('POST', '/api/chat/:id/pin', ({ user, p, body }) => { const { m } = getChat(user, p[0]); run('UPDATE chat SET pin=? WHERE id=?', body.pin ? 1 : 0, m.id); changed(); return {}; });
+route('DELETE', '/api/chat/:id', ({ user, p }) => {
+  const { m } = getChat(user, p[0]); need(user.role === 'head' || m.user_id === user.id, 'You can delete only your own messages', 403);
+  tx(() => {
+    run('UPDATE chat SET reply_to=0 WHERE reply_to=?', m.id); run('UPDATE chat_final SET chat_id=NULL WHERE chat_id=?', m.id);
+    run('DELETE FROM chat WHERE id=?', m.id); run('DELETE FROM notifications WHERE video_id=? AND chat=1', m.video_id); // the words must not stay in a notification
+  });
+  dropFiles([m.file]); changed(); return {};
+});
+route('DELETE', '/api/videos/:id/chat', ({ user, p }) => {
+  headOnly(user); const v = mine(user, p[0]), files = chatFiles(v.id);
+  tx(() => {
+    run('UPDATE chat_final SET chat_id=NULL WHERE video_id=?', v.id);
+    run('DELETE FROM chat WHERE video_id=?', v.id); run('DELETE FROM notifications WHERE video_id=? AND chat=1', v.id); log(v.id, user.id, 'Deleted the chat');
+  });
+  dropFiles(files); changed(); return {};
+});
+// Saved: one shelf for the whole team.
+route('POST', '/api/chat/:id/save', ({ user, p, body }) => {
+  const { m, v } = getChat(user, p[0]); need(m.kind, 'Only files and links can be saved');
+  const note = str(body.note, 300), old = savedAs(m);
+  if (old) run('UPDATE saved SET note=? WHERE id=?', note, old.id);
+  else run(`INSERT INTO saved(user_id,project,note,kind,at,${ITEM}) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`, user.id, v.title, note, m.kind, now(), ...itemOf(m));
+  changed(); return {};
+});
+route('GET', '/api/saved', () => all('SELECT s.*, u.name FROM saved s JOIN users u ON u.id=s.user_id ORDER BY s.at DESC, s.id DESC').map(show));
+const getSaved = id => one('SELECT * FROM saved WHERE id=?', Number(id)) || fail(404, 'This is not in Saved any more');
+route('PATCH', '/api/saved/:id', ({ p, body }) => { const s = getSaved(p[0]); run('UPDATE saved SET note=? WHERE id=?', str(body.note, 300), s.id); changed(); return {}; });
+route('DELETE', '/api/saved/:id', ({ user, p }) => {
+  const s = getSaved(p[0]); need(user.role === 'head' || s.user_id === user.id, 'Only the manager or the person who saved it can remove it', 403);
+  run('DELETE FROM saved WHERE id=?', s.id); dropFiles([s.file]); changed(); return {};
+});
+route('GET', '/api/file/:what/:id', ({ user, p, url }) => {
+  const t = { chat: 'chat', final: 'chat_final', saved: 'saved' }[p[0]] || fail(404, 'Not found');
+  const x = one(`SELECT * FROM ${t} WHERE id=?`, Number(p[1])) || fail(404, 'Not found'); if (t !== 'saved') mine(user, x.video_id);
+  need(x.file, 'Not found', 404);
+  return { file: x.file, download: url.searchParams.has('dl') ? x.file_name : undefined, cache: 'private, max-age=604800' };
+});
+
 /* ---------- client tasks: so many videos a month for one client ----------
    A category belongs to one client. Every approved video in the client's categories counts in the month it was approved. */
 const monthOf = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
@@ -808,7 +965,7 @@ route('GET', '/api/stats', ({ user }) => {
 });
 
 // media
-const MIME = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
+const MIME = { '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.flac': 'audio/flac', '.ogg': 'audio/ogg', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const attach = name => `attachment; filename*=UTF-8''${encodeURIComponent(name).replace(/['()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`;
 async function sendFile(req, res, file, { download, cache = 'private, no-cache' } = {}) {
   let st; try { st = fs.statSync(file); } catch { fail(404, 'File not found'); }

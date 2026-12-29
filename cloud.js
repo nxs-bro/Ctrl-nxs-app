@@ -9,7 +9,7 @@ import { pipeline } from 'node:stream/promises';
 const SHEET = process.env.CTRL_SHEET_URL, SECRET = process.env.CTRL_SECRET || '';
 const GOOGLE = process.env.CTRL_GOOGLE || 'https://www.googleapis.com';
 const FRESH = Number(process.env.CTRL_FRESH || 6000); // how long a copy is used before asking the Sheet again
-const TABLES = ['users', 'sessions', 'clients', 'categories', 'videos', 'versions', 'downloads', 'notes', 'tasks', 'task_members', 'task_qty', 'history', 'notifications', 'push', 'settings'];
+const TABLES = ['users', 'sessions', 'clients', 'categories', 'videos', 'versions', 'downloads', 'notes', 'chat', 'chat_marks', 'chat_seen', 'chat_final', 'saved', 'tasks', 'task_members', 'task_qty', 'history', 'notifications', 'online', 'push', 'settings'];
 export const CLOUD = !!SHEET;
 
 export function connect({ db, Fail, seed, fixUser }) {
@@ -79,12 +79,15 @@ export function connect({ db, Fail, seed, fixUser }) {
   function folders() { return new Map(db.prepare('SELECT id, name FROM clients').all().map(c => [`c${c.id}`, clean(c.name)])); }
   function files() {
     const m = new Map(), put = (f, folder, folderName, name) => { if (f && !m.has(idOf(f))) m.set(idOf(f), JSON.stringify({ folder, folderName, name: clean(name) + path.extname(f) })); };
+    // Saved files have their own folder, because they outlive the project they came from.
+    for (const x of db.prepare('SELECT file, text FROM saved WHERE file IS NOT NULL').all()) put(x.file, 'saved', 'Saved', x.text);
     for (const v of db.prepare(`SELECT v.id, v.title, v.raw_file, c.id AS cid, c.name AS client FROM videos v LEFT JOIN categories k ON k.name=v.category LEFT JOIN clients c ON c.id=k.client_id`).all()) {
       const to = v.cid ? [`c${v.cid}`, clean(v.client)] : ['none', 'No client'];
       put(v.raw_file, ...to, `${v.title} raw`);
       for (const x of db.prepare('SELECT * FROM versions WHERE video_id=? ORDER BY n').all(v.id)) {
         put(x.file, ...to, `${v.title} V${x.n}`); put(x.script_file, ...to, `${v.title} V${x.n} script`); put(x.thumb, 'pictures', 'Pictures', `${v.title} V${x.n}`);
       }
+      for (const t of ['chat', 'chat_final']) for (const x of db.prepare(`SELECT file, text FROM ${t} WHERE video_id=? AND file IS NOT NULL`).all(v.id)) put(x.file, ...to, `${v.title} chat, ${x.text}`.slice(0, 150));
     }
     return m;
   }

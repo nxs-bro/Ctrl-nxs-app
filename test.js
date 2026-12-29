@@ -168,6 +168,43 @@ try {
   assert.equal((await dev('/api/switch', { id: 1 })).s, 403); // an employee cannot become the manager
   assert.ok(!jar.ctrl_all.includes(headCookie)); jar.ctrl = headCookie; assert.equal((await dev('/api/me')).d.user, null); // the old manager login is dead
   if (ON) await online(H, E, V, x, F);
+  /* chat */
+  const cv = (await E('POST', '/api/own', { title: 'Chat reel', category: 'Oral oncology', manager_id: 1 })).id, C = `/api/videos/${cv}/chat`, C1 = async (w = H) => w('GET', C), msg = async t => (await C1()).msgs.find(m => m.text === t);
+  const left = () => { if (!ON) return fs.readdirSync(path.join(dir, 'd/files')).filter(f => /(?<!\.play)\.(mp3|png)$/.test(f)).length; G.call('runJobs'); return G.tree().filter(f => /\.(mp3|png)$/.test(f) && !f.startsWith('Uploading/')).length; }, wait = () => new Promise(r => setTimeout(r, 300));
+  ff('-f', 'lavfi', '-i', 'sine=d=2', F('song.mp3')); ff('-f', 'lavfi', '-i', 'color=red:s=64x64', '-frames:v', '1', F('look.png')); fs.writeFileSync(F('x.svg'), '<svg/>');
+  await E('POST', C, { type: 'text', text: 'Which music?', cid: 'a1' }); await E('POST', C, { type: 'text', text: 'Which music?', cid: 'a1' }); assert.equal((await C1()).msgs.length, 1); // sent twice, kept once
+  await E('POST', C, { type: 'text', text: ' ' }, 400); await E2('GET', C, undefined, 403); await E2('POST', C, { type: 'text', text: 'x' }, 403); await as()('GET', C, undefined, 401);
+  await E('POST', C, { type: 'link', url: 'javascript:alert(1)', kind: 'Music' }, 400); await E('POST', C, { type: 'link', url: 'https://youtu.be/x', kind: 'zzz' }, 400);
+  await E('POST', C, { type: 'image', kind: 'Reference', uploadId: await up(E, F('x.svg')) }, 400);
+  await E('POST', C, { type: 'music', kind: 'Music', text: 'Piano', uploadId: await up(E, F('song.mp3')), duration: 2, wave: '0123456789' }); await E('POST', C, { type: 'image', kind: 'Colour grading', uploadId: await up(E, F('look.png')) });
+  await E('POST', C, { type: 'link', url: 'https://www.youtube.com/watch?v=1', kind: 'Music' });
+  let pi = await msg('Piano'), li = await msg('Link from youtube.com'), im = await msg('look'); assert.deepEqual([pi.state, pi.wave, pi.duration, im.state], ['wait', '0123456789', 2, 'wait']); assert.ok(pi.k && !('file' in pi));
+  assert.equal((await H('GET', '/api/videos')).find(z => z.id === cv).chat_new, 4); const nt = async () => (await H('GET', '/api/notifications')).filter(n => n.chat && n.video_id === cv);
+  assert.equal((await nt()).length, 1); await H('POST', `${C}/seen`, { at: li.at }); assert.equal((await H('GET', `/api/videos/${cv}`)).chat_new, 0); assert.equal((await nt())[0].read, 1);
+  // the employee's emoji is an opinion, the manager's emoji is the answer, and both can be taken back
+  const M = (i, k) => `/api/chat/${i}/${k}`; await E('POST', M(pi.id, 'mark'), { mark: 'no' }); assert.equal((await msg('Piano')).state, 'wait'); await H('POST', M(pi.id, 'final'), {}, 400);
+  await H('POST', M(pi.id, 'mark'), { mark: 'yes' }); pi = await msg('Piano'); assert.equal(pi.state, 'approved'); assert.deepEqual([...pi.marks].sort(), ['no', 'yes']); await E('POST', M(pi.id, 'final'), {}, 403); await H('POST', M(pi.id, 'final'), {});
+  await H('POST', M(pi.id, 'mark'), { mark: null }); assert.equal((await msg('Piano')).state, 'wait'); assert.equal((await C1()).finals.length, 0);
+  await H('POST', M(li.id, 'mark'), { mark: 'yes' }); await H('POST', M(li.id, 'final'), {}); await H('POST', M(pi.id, 'mark'), { mark: 'yes' }); await H('POST', M(pi.id, 'final'), {}); assert.deepEqual((await C1(E)).finals.map(z => z.text), ['Piano']); // one final per kind
+  await H('POST', M(im.id, 'mark'), { mark: 'no' }); assert.equal((await msg('look')).state, 'denied');
+  await H('POST', C, { type: 'text', text: 'Too loud', to: pi.id }); assert.equal((await msg('Too loud')).reply_to, pi.id); await E('POST', M(pi.id, 'pin'), { pin: true }); assert.equal((await msg('Piano')).pin, 1);
+  await E('DELETE', `/api/chat/${(await msg('Too loud')).id}`, undefined, 403); await E2('POST', M(pi.id, 'mark'), { mark: 'yes' }, 403); await E2('GET', `/api/file/chat/${pi.id}`, undefined, 403); await E('GET', `/api/file/chat/${pi.id}`); await H('GET', `/api/file/final/${(await C1()).finals[0].id}?dl`);
+  // colours: a hex code, and one final colour for each element
+  await E('POST', C, { type: 'color', url: 'red;x', text: 'x' }, 400); await E('POST', C, { type: 'link', url: 'https://a.co', kind: 'Colour code' }, 400);
+  for (const [url, text] of [['#f26a1b', 'Headline'], ['#111111', 'Background']]) await E('POST', C, { type: 'color', url, text }); const hl = await msg('Headline'), bg = await msg('Background'); assert.deepEqual([hl.url, hl.kind, hl.state], ['#F26A1B', 'Colour code', 'wait']);
+  for (const z of [hl, bg]) { await H('POST', M(z.id, 'mark'), { mark: 'yes' }); await H('POST', M(z.id, 'final'), {}); await H('POST', M(z.id, 'final'), {}); } assert.deepEqual((await C1()).finals.filter(z => z.kind === 'Colour code').map(z => z.url).sort(), ['#111111', '#F26A1B']);
+  await E('POST', M(hl.id, 'save'), { note: 'Acme orange' }); let cs = (await H('GET', '/api/saved'))[0]; assert.equal(cs.url, '#F26A1B'); await E('POST', C, { type: 'color', saved: cs.id }); await E('DELETE', `/api/saved/${cs.id}`); for (const z of (await C1()).finals.filter(z => z.kind === 'Colour code')) await H('DELETE', `/api/final/${z.id}`);
+  // saved for the whole team, and used in another project without a second copy
+  await E('POST', M(im.id, 'save'), { note: 'Warm skin' }); await H('POST', M(im.id, 'save'), { note: 'Warm skin tones' }); let sv = await E2('GET', '/api/saved'); assert.equal(sv.length, 1); assert.deepEqual([sv[0].note, sv[0].project], ['Warm skin tones', 'Chat reel']);
+  await E2('DELETE', `/api/saved/${sv[0].id}`, undefined, 403); await E2('GET', `/api/file/saved/${sv[0].id}`); await H('POST', C, { type: 'image', kind: 'Reference', saved: sv[0].id }); assert.equal((await C1()).msgs.at(-1).state, 'approved'); await wait(); assert.equal(left(), 2);
+  // deleting one message: the final choice stays, the reply shows that it is gone
+  await E('DELETE', `/api/chat/${pi.id}`); assert.equal((await msg('Too loud')).reply_to, 0); assert.equal((await C1()).finals[0].chat_id, null); await wait(); assert.equal(left(), 2);
+  // deleting the chat: only the manager, final choices and saved items stay
+  await E('DELETE', C, undefined, 403); await H('DELETE', C); const cx = await C1(); assert.equal(cx.msgs.length, 0); assert.equal(cx.finals.length, 1); assert.equal((await nt()).length, 0); await wait(); assert.equal(left(), 2); await H('GET', `/api/file/final/${cx.finals[0].id}`);
+  if (ON) { assert.ok(G.tree().includes('Saved/look.png'), G.tree().join()); assert.ok(!JSON.stringify(G.tab('chat').d).includes('Too loud')); }
+  await H('DELETE', `/api/videos/${cv}`); await wait(); assert.equal(left(), 1); assert.equal((await H('GET', '/api/saved')).length, 1); await E('GET', `/api/file/saved/${sv[0].id}`); await E('DELETE', `/api/saved/${sv[0].id}`); await wait(); assert.equal(left(), 0);
+  // who is online
+  await H('GET', '/api/ping'); await E('GET', '/api/ping'); let pe = await E('GET', '/api/people'); assert.deepEqual(pe.filter(z => z.on).map(z => z.id).sort(), [1, 2]); assert.ok(!('phone' in pe[0])); await H('POST', '/api/away', {}); assert.deepEqual((await E('GET', '/api/ping')).online, [2]);
   await H('DELETE', V);
   if (ON) { G.call('runJobs'); assert.deepEqual(G.tree().filter(x => !x.startsWith('Uploading/')), []); for (const t of ['versions', 'notes', 'downloads']) assert.equal(G.tab(t).getLastRow(), 1, t); assert.ok(!JSON.stringify(G.tab('videos').d).includes('Lips final')); }
   else { await new Promise(r => setTimeout(r, 800)); assert.equal(fs.readdirSync(path.join(dir, 'd/files')).filter(f => !f.endsWith('.part')).length, 0); }

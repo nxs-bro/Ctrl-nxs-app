@@ -32,7 +32,7 @@ async function act(btn, fn, done) {
 const icon = {
   home: '<path d="M3 5h18v4H3zM3 11h11v4H3zM3 17h7v4H3z"/>', raw: '<path d="M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/>', review: '<path d="M4 5h16v11H11l-5 4v-4H4z"/>',
   work: '<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8 7.6 20 18M8 16.4 20 6"/>', done: '<path d="m4 12 5 6L20 6"/>', users: '<circle cx="9" cy="8" r="3.6"/><path d="M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.400.8 3.500 2.800 3.500 5.500"/>',
-  task: '<path d="M3 6h6.500l2 2.500H21V19H3z"/>', gear: '<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/>', next: '<path d="m10 6 6 6-6 6"/>', more: '<path d="m8 10 4 4 4-4"/>', back: '<path d="m14 6-6 6 6 6"/>', send: '<path d="M12 20V5M5 11.500 12 4.500l7 7" stroke-width="2.600"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', bell: '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', pause: '<path d="M7 4v16M17 4v16" stroke-width="4"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1.500-1.500"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>', burger: '<path d="M4 7h16M4 12h16M4 17h16"/>', power: '<path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>', todo: '<circle cx="12" cy="12" r="8.500"/>', twice: '<path d="m2 13 4 4L15 7M11 16l1.500 1.500L22 7"/>', again: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>', down: '<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>', film: '<path d="M4 5h16v14H4zM10 9v6l5-3z"/>',
+  task: '<path d="M3 6h6.500l2 2.500H21V19H3z"/>', gear: '<path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/>', next: '<path d="m10 6 6 6-6 6"/>', more: '<path d="m8 10 4 4 4-4"/>', back: '<path d="m14 6-6 6 6 6"/>', send: '<path d="M12 20V5M5 11.500 12 4.500l7 7" stroke-width="2.600"/>', me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', bell: '<path d="M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"/>', play: '<path d="M7 4v16l13-8z" fill="currentColor"/>', pause: '<path d="M7 4v16M17 4v16" stroke-width="4"/>', link: '<path d="M10 14a4 4 0 0 0 5.700 0l3.500-3.500a4 4 0 0 0-5.700-5.700L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.500 3.500a4 4 0 0 0 5.700 5.700l1.500-1.500"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></g>', burger: '<path d="M4 7h16M4 12h16M4 17h16"/>', power: '<path d="M12 4v8M7 6.500a7.500 7.500 0 1 0 10 0"/>', person: '<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>', bin: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/>', todo: '<circle cx="12" cy="12" r="8.500"/>', twice: '<path d="m2 13 4 4L15 7M11 16l1.500 1.500L22 7"/>', again: '<path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v5h5"/>', down: '<path d="M12 4v11M7 10.500l5 5 5-5M4 20h16"/>', plus: '<path d="M12 5v14M5 12h14"/>', reply: '<path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/>', copy: '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>', pin: '<path d="M9 4h6l-1 6 3.500 3.500h-11L10 10zM12 13.500V20"/>', color: '<path d="M12 3.500c3.500 4 6 6.800 6 10a6 6 0 0 1-12 0c0-3.200 2.500-6 6-10z"/>', pick: '<path d="m13 6 5 5M15.500 3.500a2.500 2.500 0 0 1 5 5L10 19H5v-5z"/>', star: '<path d="m12 4 2.500 5.200 5.500.8-4 4 1 5.600-5-2.700-5 2.700 1-5.600-4-4 5.500-.8z"/>', save: '<path d="M6 4h12v16l-6-4.500L6 20z"/>', music: '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>', image: '<path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="9" r="1.200"/>', film: '<path d="M4 5h16v14H4zM10 9v6l5-3z"/>',
 };
 const svg = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[n]}</svg>`;
 
@@ -82,16 +82,17 @@ function modal(html, onSubmit) {
 const foot = (label, cls = '') => `<p class="err" role="alert"></p><div class="foot"><button type="button" class="btn light" data-close>Cancel</button><button type="submit" class="btn ${cls}">${label}</button></div>`;
 // The 3-dot menu: a small list under the button on a computer, a sheet from the bottom on a phone.
 const dots = (label, attr = '') => `<button type="button" class="dots" aria-haspopup="menu" aria-label="${esc(label)}" ${attr}>${svg('dots')}</button>`;
-function menu(from, title, items) {
+function menu(from, title, items, faces = []) {
   const d = document.createElement('dialog'); d.className = 'menu'; d.setAttribute('aria-label', title);
-  d.innerHTML = `<h2>${esc(title)}</h2>${items.map((x, i) => `<button type="button" data-i="${i}" class="${x.bad ? 'bad' : ''}" ${x.on ? 'aria-current="page"' : ''}>${svg(x.icon)}${esc(x.text)}</button>`).join('')}`;
+  items = [...items, ...faces]; const plain = items.slice(0, items.length - faces.length);
+  d.innerHTML = `<h2>${esc(title)}</h2>${faces.length ? `<div class="faces">${faces.map((x, i) => `<button type="button" class="${x.cls}" data-i="${plain.length + i}" aria-pressed="${!!x.on}"><i>${x.emoji}</i>${x.text}</button>`).join('')}</div>` : ''}${plain.map((x, i) => `<button type="button" data-i="${i}" class="${x.bad ? 'bad' : ''}" ${x.on ? 'aria-current="page"' : ''}>${svg(x.icon)}${esc(x.text)}</button>`).join('')}`;
   document.body.append(d);
   d.addEventListener('close', () => d.remove());
   d.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { d.close(); items[b.dataset.i].go(); } else if (e.target === d) d.close(); });
   d.showModal();
   if (matchMedia('(min-width: 641px)').matches ) {
-    const a = from.getBoundingClientRect(), up = a.bottom + 6 + d.offsetHeight > innerHeight;
-    d.style.cssText = `inset:auto;margin:0;left:${Math.max(8, a.right - d.offsetWidth)}px;top:${up ? Math.max(8, a.top - 6 - d.offsetHeight) : a.bottom + 6}px`;
+    const a = from.getBoundingClientRect?.() || { top: from.y, bottom: from.y - 6, right: from.x + d.offsetWidth }, up = a.bottom + 6 + d.offsetHeight > innerHeight;
+    d.style.cssText = `inset:auto;margin:0;left:${Math.max(8, Math.min(document.documentElement.clientWidth - d.offsetWidth - 8, a.right - d.offsetWidth))}px;top:${up ? Math.max(8, a.top - 6 - d.offsetHeight) : a.bottom + 6}px`;
   }
 }
 const confirmBox = (title, label, fn, cls = 'warn') => modal(`<h2>${esc(title)}</h2>${foot(label, cls)}`, fn);
@@ -226,15 +227,16 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instal
 
 /* ---------- shell ---------- */
 const NAV = {
-  head: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos'], ['dashboard', 'home', 'Dashboard'], ['users', 'users', 'Users']],
-  bro: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos']],
+  head: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos'], ['dashboard', 'home', 'Dashboard'], ['users', 'users', 'Users'], ['saved', 'save', 'Saved']],
+  bro: [['', 'review', 'Projects'], ['tasks', 'task', 'Groups'], ['raw', 'raw', 'Raw videos'], ['saved', 'save', 'Saved']],
 };
 const path = () => location.hash.replace(/^#\/?/, '').split('/');
 function shell() {
   const mine = `<a class="mine" href="#/profile" data-p="profile">${face(me.name, me.id, me.role)}<span>Profile</span></a>`;
   const bell = `<button class="bell" aria-label="Notifications" data-bell>${svg('bell')}<b hidden></b></button>`;
-  app.innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a><nav>${NAV[me.role].map(([p, i, t]) => `<a href="#/${p}" data-p="${p}">${svg(i)}<span>${t}</span></a>`).join('')}${me.role === 'head' ? `<a class="burger" href="#/settings" data-p="settings">${svg('gear')}<span>Settings</span></a>` : ''}${mine}</nav><div class="low">${mine}${bell}</div></aside>
-    <header class="appbar"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a>${bell}</header><main id="main"></main></div>`;
+  const people = '<button class="people" data-people aria-label="People"><i class="dot"></i><b></b></button>';
+  app.innerHTML = `<div class="shell"><aside class="side"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a><nav>${NAV[me.role].map(([p, i, t]) => `<a href="#/${p}" data-p="${p}">${svg(i)}<span>${t}</span></a>`).join('')}${me.role === 'head' ? `<a class="burger" href="#/settings" data-p="settings">${svg('gear')}<span>Settings</span></a>` : ''}${mine}</nav><div class="low">${mine}${people}${bell}</div></aside>
+    <header class="appbar"><a class="brand" href="#/"><img src="/logo.png" alt="">Ctrl</a>${people}${bell}</header><main id="main"></main></div>`;
 }
 const top_ = (title, extra = '') => `<header class="top"><h1>${esc(title)}</h1>${extra}</header>`;
 document.addEventListener('click', e => {
@@ -257,13 +259,13 @@ async function render() {
   $$('dialog').forEach(d => d.close());
   if (!me) return login();
   if (!$('.shell')) shell();
-  const [p, id] = path();
+  const [p, id, sub] = path();
   const head = me.role === 'head';
-  const make = p === 'v' ? videoPage(id) : p === 'raw' ? rawPage() : p === 'tasks' ? (id ? taskPage(id) : tasksPage()) : p === 'profile' ? profilePage() : head && p === 'settings' ? settingsPage() : head && p === 'dashboard' ? dashboard() : head && p === 'users' ? (id ? userPage(Number(id)) : usersPage()) : projectsPage(p === 'p' ? id : '');
-  const here = p === 'v' ? null : ['raw', 'tasks', 'settings', 'dashboard', 'users', 'profile'].includes(p) ? p : '';
-  $$('.side a[data-p]').forEach(a => a.dataset.p === here || (a.dataset.p === 'settings' && ['dashboard', 'users'].includes(here)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const make = p === 'v' ? (sub === 'chat' && !wide.matches ? chatPage(id) : videoPage(id, sub)) : p === 'saved' ? savedPage() : p === 'share' ? sharePage() : p === 'raw' ? rawPage() : p === 'tasks' ? (id ? taskPage(id) : tasksPage()) : p === 'profile' ? profilePage() : head && p === 'settings' ? settingsPage() : head && p === 'dashboard' ? dashboard() : head && p === 'users' ? (id ? userPage(Number(id)) : usersPage()) : projectsPage(p === 'p' ? id : '');
+  const here = ['v', 'share'].includes(p) ? null : ['raw', 'tasks', 'settings', 'dashboard', 'users', 'profile', 'saved'].includes(p) ? p : '';
+  $$('.side a[data-p]').forEach(a => a.dataset.p === here || (a.dataset.p === 'settings' && ['dashboard', 'users', 'saved'].includes(here)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   page = make; scrollTo(0, 0);
-  await refresh(); if (page === make) scrollTo(0, 0);
+  drawOnline(); await refresh(); if (page === make) scrollTo(0, 0);
 }
 let running = null;
 const SKELETON = `<div class="sk" role="status" aria-label="Loading"><i class="a"></i><i class="b"></i>${'<i class="c"></i>'.repeat(4)}</div>`;
@@ -278,20 +280,20 @@ async function refresh() {
   try { await running; } catch (e) { if (page === mine && me) { if (!main.children.length || $('.sk')) { main.innerHTML = `<div class="empty"><p>${esc(e.message)}</p><button class="btn" id="again">Try again</button></div>`; $('#again').onclick = () => { main.owner = null; refresh(); }; } else toast(e.message, true); } }
   running = null; clearTimeout(slow); if (fresh && page === mine) main.classList.add('in'); badge();
 }
-let lastPing = 0;
+let lastPing = 0, pinging = false;
 async function ping() {
-  if (!me || document.hidden) return;
-  lastPing = Date.now();
+  if (!me || document.hidden || pinging) return;
+  lastPing = Date.now(); pinging = true;
   try {
     const d = await api('GET', '/api/ping');
     // Another tab switched to a different user: follow it, so this tab never shows the wrong person.
-    if (d.uid !== me.id && !busy) { location.hash = '#/'; location.reload(); return; }
-    if (pinged && d.unread > unread) toast('New notification');
-    unread = d.unread; pinged = true; badge(); navCount('', d.projects); navCount('raw', d.raw);
+    if (d.uid !== me.id && !busy && !sending) { location.hash = '#/'; location.reload(); return; }
+    if (pinged && d.unread > unread && !chat) toast('New notification');
+    online = new Set(d.online); drawOnline(); unread = d.unread; pinged = true; badge(); navCount('', d.projects); navCount('raw', d.raw);
     if (d.rev !== rev) { rev = d.rev; const c = await api('GET', '/api/me'); cfg.categories = c.categories; if (!busy && !$('dialog[open]')) await refresh(); }
-  } catch {}
+  } catch {} finally { pinging = false; }
 }
-setInterval(() => { if (!cfg.cloud || Date.now() - lastPing > 14000) ping(); }, 5000);
+setInterval(() => { if (Date.now() - lastPing > (cfg.cloud ? chat ? 6000 : 14000 : chat ? 1500 : 4500)) ping(); }, 1000);
 document.addEventListener('visibilitychange', ping);
 window.addEventListener('hashchange', render);
 
@@ -300,7 +302,7 @@ async function showNotifications() {
   const push = canPush && Notification.permission === 'default' && window.isSecureContext;
   const d = modal(`<div class="top" style="margin:0"><h2 style="flex:1">Notifications</h2><button type="button" class="plain" data-close>Close</button></div>
     ${push ? '<button type="button" class="btn" id="pushon">Turn on phone notifications</button>' : ''}
-    <div class="nlist" style="margin-top:0">${list.map(n => `<a href="#/${n.task_id ? `tasks/${n.task_id}` : `v/${n.video_id}`}" class="${n.read ? '' : 'new'}"><b>${esc(n.title)}</b><time>${ago(n.at)}</time><span>${esc(n.text)}</span></a>`).join('') || '<p class="empty">Nothing yet</p>'}</div>`, () => {});
+    <div class="nlist" style="margin-top:0">${list.map(n => `<a href="#/${n.task_id ? `tasks/${n.task_id}` : `v/${n.video_id}${n.chat ? '/chat' : ''}`}" class="${n.read ? '' : 'new'}"><b>${esc(n.title)}</b><time>${ago(n.at)}</time><span>${esc(n.text)}</span></a>`).join('') || '<p class="empty">Nothing yet</p>'}</div>`, () => {});
   $('#pushon', d)?.addEventListener('click', async e => { const b = e.target; if (await act(b, turnOnPush, 'Notifications are on')) b.remove(); });
   $$('.nlist a', d).forEach(a => a.addEventListener('click', () => d.close()));
   await api('POST', '/api/notifications/read', {}).catch(() => {}); unread = 0; badge();
@@ -309,14 +311,14 @@ const ROLE_NAME = { head: 'Manager', bro: 'Employee' };
 const person = a => `<b>${esc(a.name)}</b>${a.name === ROLE_NAME[a.role] ? '' : `<span>${ROLE_NAME[a.role]}</span>`}`;
 const accountRow = a => `<button type="button" class="acct ${a.role}" data-to="${a.id}" ${a.id === me?.id ? 'aria-current="true"' : ''}><i ${tint(a.id, a.role)}>${esc(a.name[0].toUpperCase())}</i><div>${person(a)}</div>${a.id === me?.id ? svg('done') : ''}</button>`;
 async function switchTo(id) {
-  if (busy) return toast('Wait for the upload', true);
+  if (busy || sending) return toast('Wait for the upload', true);
   if (await act(null, () => api('POST', '/api/switch', { id }))) { location.hash = '#/'; location.reload(); }
 }
 // On a phone, Users and Dashboard live under Settings. A computer shows both in the side bar.
 const upTo = `<a class="up" href="#/settings">${svg('back')}<span>Settings</span></a>`;
 function settingsPage() {
   const row = (p, i, t) => `<div class="vid user"><span class="ic">${svg(i)}</span><div><div class="t"><a class="open" href="#/${p}">${t}</a></div></div><div class="end">${svg('next')}</div></div>`;
-  return { async load() { $('#main').innerHTML = top_('Settings') + `<section class="hold plainlist">${row('users', 'users', 'Users')}${row('dashboard', 'home', 'Dashboard')}</section>`; } };
+  return { async load() { $('#main').innerHTML = top_('Settings') + `<section class="hold plainlist">${row('users', 'users', 'Users')}${row('dashboard', 'home', 'Dashboard')}${row('saved', 'save', 'Saved')}</section>`; } };
 }
 function profilePage() {
   return { async load() {
@@ -334,7 +336,7 @@ function profilePage() {
     $('#pushon')?.addEventListener('click', e => { const b = e.currentTarget; act(b, turnOnPush, 'Notifications are on').then(ok => { if (ok) b.textContent = 'Notifications are on'; }); });
     $('#install')?.addEventListener('click', e => { installEvent.prompt(); installEvent = null; e.target.hidden = true; });
     $('#out').addEventListener('click', async () => {
-      if (busy) return toast('Wait for the upload', true);
+      if (busy || sending) return toast('Wait for the upload', true);
       let endpoint; try { const x = await (await navigator.serviceWorker.getRegistration())?.pushManager?.getSubscription(); endpoint = x?.endpoint; await x?.unsubscribe(); } catch {}
       await api('POST', '/api/logout', { endpoint }).catch(() => {}); location.hash = '#/'; location.reload();
     });
@@ -350,7 +352,7 @@ function login(back) {
   $('#goback')?.addEventListener('click', () => { app.innerHTML = ''; render(); });
   $('form').addEventListener('submit', async e => {
     e.preventDefault(); const b = $('.btn'); b.disabled = true;
-    try { await api('POST', '/api/login', Object.fromEntries(new FormData(e.target))); location.hash = '#/'; pinged = false; unread = 0; await start(); }
+    try { await api('POST', '/api/login', Object.fromEntries(new FormData(e.target))); if (path()[0] !== 'share') location.hash = '#/'; pinged = false; unread = 0; await start(); }
     catch (x) { $('.err').textContent = x.message; $('[name=pin]').value = ''; b.disabled = false; $('[name=pin]').focus(); }
   });
   $('[name=phone]').focus();
@@ -414,8 +416,8 @@ function editProject(v) {
     async f => { await api('PATCH', `/api/videos/${v.id}`, { ...f, urgent: !!f.urgent }); toast('Saved'); });
   }).catch(e => toast(e.message, true));
 }
-const videoRow = v => `<div class="item"><a class="row" href="#/v/${v.id}">${thumb(v)}<div><div class="t">${esc(v.title)}</div>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v)])}</div><div class="end">${status(v)}</div></a>${vdots(v)}</div>`;
-const card = v => `<div class="item"><a class="card" href="#/v/${v.id}">${thumb(v)}<div>${status(v)}<h3>${esc(v.title)}</h3>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v)])}<span class="btn">${nextStep(v)}</span></div></a>${vdots(v)}</div>`;
+const videoRow = v => `<div class="item"><a class="row" href="#/v/${v.id}">${thumb(v)}<div><div class="t">${esc(v.title)}</div>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v), newChat(v)])}</div><div class="end">${status(v)}</div></a>${vdots(v)}</div>`;
+const card = v => `<div class="item"><a class="card" href="#/v/${v.id}">${thumb(v)}<div>${status(v)}<h3>${esc(v.title)}</h3>${meta(v, [me.role === 'head' ? by(v.bro, v.assignee_id) : '', urgent(v), alone(v), newChat(v)])}<span class="btn">${nextStep(v)}</span></div></a>${vdots(v)}</div>`;
 const rows = (list, empty) => list.length ? `<div class="rows">${list.map(videoRow).join('')}</div>` : `<div class="empty">${empty}</div>`;
 
 const clientOf = category => cfg.categories.find(c => c.name === category)?.client || '';
@@ -713,9 +715,9 @@ function typing(ta) {
 }
 
 /* ---------- video page ---------- */
-function videoPage(id) {
+function videoPage(id, open) {
   const head = me.role === 'head', V = `/api/videos/${id}`;
-  let v, ver = null, drawnVer, known = 0, tab = 'notes', raf, stopAt = null, poll;
+  let v, ver = null, drawnVer, known = 0, tab = open === 'chat' && wide.matches ? 'chat' : 'notes', talk = null, raf, stopAt = null, poll;
   let mark = { in: null, out: null, off: false }, tags = new Set(), formState = {}, scriptFor, more = false, heads = [];
   const media = () => $('#media');
   const dur = () => ver?.duration || media()?.duration || 0;
@@ -956,6 +958,9 @@ function videoPage(id) {
     const el = $('#tab');
     $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
     if (tab !== 'script') scriptFor = null;
+    $('.vp').classList.toggle('chatting', tab === 'chat');
+    if (tab === 'chat') { if (talk) return talk.load(); talk = chatView(id); el.innerHTML = '<div></div>'; talk.mount(el.firstChild); return talk.load(); }
+    if (talk) { talk.leave(); talk = null; }
     if (tab === 'notes') {
       const groups = [...new Set([...finished(v) ? [v.version] : [], ...v.notes.map(n => n.version)])];
       const side = g => { const l = v.notes.filter(n => n.version === g), mine = !head && v.status === 'changes' ? l.filter(n => ['open', 'done', 'cant'].includes(n.state)) : [], left = mine.filter(n => n.state === 'open').length;
@@ -986,10 +991,10 @@ function videoPage(id) {
     async load() {
       v = await api('GET', V); if (v.hidden) heads = await managers();
       if (!$('#stage')) {
-        $('#main').innerHTML = `<a class="back" id="back2" href="#/">${svg('back')}<span></span></a>` + top_('', dots('Project options', 'id="opts"')) + `<div id="track"></div><div class="vp"><section class="stage" id="stage"></section><div class="work"><div id="compose"></div><div id="actions"></div>
-          <div class="tabs" role="tablist">${[['notes', 'Changes'], ['script', 'Script'], ['history', 'History']].map(([k, t]) => `<button role="tab" data-tab="${k}">${t}</button>`).join('')}</div><div id="tab"></div></div></div>`;
+        $('#main').innerHTML = `<a class="back" id="back2" href="#/">${svg('back')}<span></span></a>` + top_('', dots('Project options', 'id="opts"')) + `<div id="track"></div><div class="talk"><a href="#/v/${id}/chat">${svg('review')}Chat<b hidden></b></a><a href="#/saved">${svg('save')}Saved</a></div><div class="vp"><section class="stage" id="stage"></section><div class="work"><div id="compose"></div><div id="actions"></div>
+          <div class="tabs" role="tablist">${[['chat', 'Chat'], ['notes', 'Changes'], ['script', 'Script'], ['history', 'History']].map(([k, t]) => `<button role="tab" data-tab="${k}">${t}</button>`).join('')}</div><div id="tab"></div></div></div>`;
         $('#opts').addEventListener('click', e => projectMenu(e.currentTarget, v));
-        $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; drawTab(); } };
+        $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; drawTab()?.catch?.(x => toast(x.message, true)); } };
         raf = requestAnimationFrame(loop);
       }
       const raw = !v.version && !v.own; $('#back2').href = raw ? '#/raw' : '#/'; $('#back2 span').textContent = raw ? 'Raw videos' : 'Projects';
@@ -999,14 +1004,355 @@ function videoPage(id) {
       // Stay on the version being watched unless a newer one has arrived.
       const l = latest(), isNew = l && l.id !== known;
       ver = isNew ? l : v.versions.find(x => x.id === ver?.id) || l || null; known = l?.id || 0;
-      $('.vp').classList.toggle('solo', !ver?.name);
+      $('.vp').classList.toggle('solo', !ver?.name); if (!ver?.name && wide.matches) tab = 'chat';
+      const fresh = tab === 'chat' ? 0 : v.chat_new; $('.talk b').hidden = !fresh; $('.talk b').textContent = fresh; $('[data-tab=chat]').innerHTML = `Chat${fresh ? `<b>${fresh}</b>` : ''}`;
       drawStage(); if (head) { drawCompose(); drawHeadActions(); } else drawBroActions();
-      drawTab();
+      await drawTab();
       clearTimeout(poll); if (l?.state === 'processing') poll = setTimeout(() => { if (!busy) refresh(); }, 1500);
     },
-    leave() { cancelAnimationFrame(raf); clearTimeout(poll); document.removeEventListener('keydown', keys); stopTyping(); },
+    leave() { talk?.leave(); cancelAnimationFrame(raf); clearTimeout(poll); document.removeEventListener('keydown', keys); stopTyping(); },
   };
 }
+
+/* ---------- chat: talk about one project, agree on music, colour and references ---------- */
+const COLOUR = 'Colour code', KIND = { Music: '#7A5AE0', 'Colour grading': '#C455B8', Reference: '#1FA3B5', [COLOUR]: '#2E9C6A' };
+const EMOJI = { yes: '👍', no: '👎' }, ANSWER = { wait: 'Waiting', approved: 'Approved', denied: 'Disapproved', chosen: 'Final' };
+const SOUND = '.mp3,.wav,.m4a,.aac,.flac,.ogg', PICTURE = '.jpg,.jpeg,.png,.webp,.gif';
+const wide = matchMedia('(min-width: 1001px)');
+wide.addEventListener('change', () => { if (me && path()[0] === 'v' && !busy) render(); });
+const chats = new Map(); // what is typed or still being sent, kept while moving around the app
+let chat = null, sending = 0;
+const memory = id => { id = String(id); if (!chats.has(id)) chats.set(id, { draft: '', to: null, pending: [] }); return chats.get(id); };
+const newChat = v => v.chat_new ? `<span class="fresh">${many(v.chat_new, 'new message')}</span>` : '';
+
+/* one player for the whole app, so drawing the page again never stops the music */
+const player = new Audio(); let song = '';
+const mmss = s => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;
+function drawPlayer() {
+  $$('.tune').forEach(t => {
+    const on = t.dataset.src === song, b = $('button', t), d = Number(t.dataset.d) || (on && player.duration) || 0, go = on && !player.paused;
+    if (b.dataset.on !== String(go)) { b.dataset.on = go; b.innerHTML = svg(go ? 'pause' : 'play'); b.setAttribute('aria-label', `${go ? 'Pause' : 'Play'} ${t.dataset.name}`); }
+    const part = on && d ? player.currentTime / d : 0, bars = $$('.wave i', t); bars.forEach((x, i) => x.classList.toggle('on', i < part * bars.length));
+    $('span', t).textContent = mmss(on && player.currentTime ? player.currentTime : d);
+  });
+}
+for (const e of ['play', 'pause', 'timeupdate', 'ended']) player.addEventListener(e, () => { if (e === 'ended') song = ''; drawPlayer(); });
+player.addEventListener('error', () => { if (song) { song = ''; drawPlayer(); toast('This file cannot be played here', true); } });
+const stopSong = () => { song = ''; player.pause(); player.removeAttribute('src'); };
+const fileUrl = (what, x) => `/api/file/${what}/${x.id}?k=${x.k}`;
+const tune = (src, x) => `<div class="tune" data-src="${src}" data-d="${x.duration || ''}" data-name="${esc(x.text)}"><button type="button" data-on="false" aria-label="Play ${esc(x.text)}">${svg('play')}</button><div class="wave">${(x.wave || '3'.repeat(36)).split('').map(n => `<i style="height:${14 + n * 9.5}%"></i>`).join('')}</div><span>${mmss(x.duration)}</span></div>`;
+const darkText = hex => { const [r, g, b] = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= .04 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b > .18; };
+const shade = hex => `<button type="button" class="shade" data-hex="${esc(hex)}" style="background:${esc(hex)};color:${darkText(hex) ? '#111' : '#fff'}" aria-label="Copy ${esc(hex)}">${esc(hex)}${svg('copy')}</button>`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-hex]'); if (b) copy(b.dataset.hex); });
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'link'; } };
+const body = (what, x) => x.type === 'music' ? tune(fileUrl(what, x), x)
+  : x.type === 'image' ? `<button type="button" class="pic" data-pic="${fileUrl(what, x)}" data-name="${esc(x.text)}" aria-label="Open ${esc(x.text)}"><img src="${fileUrl(what, x)}" alt="" loading="lazy"></button>`
+  : x.type === 'color' ? shade(x.url)
+  : `<a class="golink" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${svg('link')}<span>${esc(host(x.url))}</span></a>`;
+document.addEventListener('click', e => {
+  const t = e.target.closest('.tune');
+  if (t && e.target.closest('button')) { if (song === t.dataset.src) player.paused ? player.play().catch(() => {}) : player.pause(); else { song = t.dataset.src; player.src = song; player.play().catch(() => {}); } drawPlayer(); }
+  else if (t && t.dataset.src === song && e.target.closest('.wave')) { const r = $('.wave', t).getBoundingClientRect(); if (player.duration) player.currentTime = (e.clientX - r.left) / r.width * player.duration; }
+  const p = e.target.closest('[data-pic]');
+  if (p) { const d = document.createElement('dialog'); d.className = 'photo'; d.setAttribute('aria-label', p.dataset.name); d.innerHTML = `<img src="${p.dataset.pic}" alt="${esc(p.dataset.name)}"><button type="button" aria-label="Close">${svg('x')}</button>`; document.body.append(d); d.onclose = () => d.remove(); d.onclick = () => d.close(); d.showModal(); }
+});
+function getFile(what, x) { const a = document.createElement('a'); a.href = `${fileUrl(what, x)}&dl`; a.dataset.dl = ''; a.download = ''; document.body.append(a); a.click(); a.remove(); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; ($('dialog[open]') || document.body).append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('Copied');
+}
+// Length and shape of a song, read on this device before it is sent.
+async function listen(file) {
+  const a = new Audio(), src = URL.createObjectURL(file), out = {};
+  try {
+    out.duration = await new Promise((ok, no) => { a.onloadedmetadata = () => ok(a.duration); a.onerror = () => no(new Error('This file cannot be played here. Use MP3, WAV or M4A')); setTimeout(() => ok(0), 15000); a.preload = 'metadata'; a.src = src; });
+    if (!Number.isFinite(out.duration)) out.duration = 0;
+    if (out.duration && out.duration < 900 && file.size < 6e7) {
+      const s = (await new OfflineAudioContext(1, 1, 22050).decodeAudioData(await file.arrayBuffer())).getChannelData(0), n = 36, step = Math.floor(s.length / n), peak = [];
+      for (let i = 0; i < n; i++) { let sum = 0, c = 0; for (let j = i * step; j < (i + 1) * step; j += 40) { sum += s[j] * s[j]; c++; } peak.push(Math.sqrt(sum / c)); }
+      const top = Math.max(...peak) || 1; out.wave = peak.map(x => Math.round(x / top * 9)).join('');
+    }
+  } catch (e) { if (out.duration === undefined) throw e; }
+  finally { URL.revokeObjectURL(src); }
+  return out;
+}
+const typeOf = f => { const x = `.${f.name.split('.').pop().toLowerCase()}`; return SOUND.split(',').includes(x) ? 'music' : PICTURE.split(',').includes(x) ? 'image' : null; };
+async function draftFile(file) {
+  const type = typeOf(file); if (!type) throw new Error('Choose a music file or an image');
+  if (type === 'image') await createImageBitmap(file).then(b => b.close(), () => { throw new Error('This image cannot be opened. Use JPG or PNG'); });
+  return { type, file, text: file.name.replace(/\.[^.]+$/, ''), ...type === 'music' ? await listen(file) : {} };
+}
+const LINK = /https?:\/\/\S+/i;
+function draftLink(text) { const url = LINK.exec(text)[0], rest = text.replace(url, '').replace(/\s+/g, ' ').trim(); return { type: 'link', url, text: rest }; }
+
+/* sending: the message shows at once and stays until the server has it */
+function post(id, p) {
+  const m = memory(id); p.cid ??= crypto.randomUUID?.() || String(Math.random()).slice(2); p.fail = false; p.part = 0;
+  if (!m.pending.includes(p)) m.pending.push(p);
+  const show = () => { if (chat?.id === String(id)) chat.draw(true); };
+  show();
+  const go = async () => { await api('POST', `/api/videos/${id}/chat`, { cid: p.cid, type: p.type, kind: p.kind, text: p.text, url: p.url, saved: p.saved, uploadId: p.uploadId, duration: p.duration, wave: p.wave, to: p.to }); };
+  const work = async () => {
+    sending++;
+    try {
+      if (p.file && !p.uploadId) p.uploadId = await upload(p.file, x => { p.part = x; const b = $(`.m[data-cid="${p.cid}"] .bar i`); if (b) b.style.width = `${x * 100}%`; });
+      await (m.line = (m.line || Promise.resolve()).catch(() => {}).then(go));
+      if (chat?.id === String(id)) await chat.load().catch(() => {});
+      m.pending = m.pending.filter(x => x !== p);
+    } catch (e) { p.fail = true; p.uploadId = undefined; toast(e.message, true); }
+    finally { sending--; show(); }
+  };
+  return work();
+}
+window.addEventListener('beforeunload', e => { if (sending) e.preventDefault(); });
+
+// What is it for? Asked once for every file and link.
+function askKind(p, send, title = 'What is it for?') {
+  const src = p.file && p.type === 'image' ? URL.createObjectURL(p.file) : '';
+  const d = modal(`<h2>${title}</h2>${src ? `<img class="look" src="${src}" alt="">` : ''}${p.type === 'link' && !p.url ? '<label class="field">Link<input type="url" name="url" placeholder="https://" required></label>' : ''}
+    <label class="field">Name<input name="text" maxlength="300" value="${esc(p.text)}" ${p.type === 'link' ? `placeholder="${esc(p.url ? `Link from ${host(p.url)}` : '')}"` : 'required'}></label>${choose('For', 'kind', Object.keys(KIND).filter(k => k !== COLOUR), p.kind || { image: 'Colour grading' }[p.type] || 'Music', { required: true })}${foot('Send')}`,
+    async f => { send({ ...p, ...f, text: f.text.trim() || `Link from ${host(f.url || p.url)}` }); });
+  d.addEventListener('close', () => { if (src) URL.revokeObjectURL(src); });
+}
+// A colour for one element: from the picker, a typed hex code or, on a computer, anywhere on the screen.
+let lastHex = '#F26A1B';
+function askColour(send) {
+  const d = modal(`<h2>Colour</h2><div class="picker"><input type="color" value="${lastHex}" aria-label="Choose a colour"><input class="num" name="url" value="${lastHex}" maxlength="7" pattern="#?[0-9A-Fa-f]{6}" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Hex code" required></div>
+    ${window.EyeDropper ? `<button type="button" class="btn light" id="drop1">${svg('pick')}Pick from screen</button>` : ''}<label class="field">Note<input name="text" maxlength="300" placeholder="Headline text"></label>${foot('Send')}`,
+    async f => { lastHex = `#${f.url.replace('#', '')}`.toUpperCase(); send({ type: 'color', kind: COLOUR, url: lastHex, text: f.text.trim() || lastHex }); });
+  const [box, hex] = $$('.picker input', d), set = v => { box.value = v; hex.value = v.toUpperCase(); };
+  box.oninput = () => set(box.value); hex.oninput = () => { const v = `#${hex.value.replace('#', '')}`; if (/^#[0-9a-f]{6}$/i.test(v)) box.value = v; };
+  $('#drop1', d)?.addEventListener('click', async () => {
+    d.classList.add('away'); // out of the way, so the video behind it can be picked
+    try { set((await new EyeDropper().open()).sRGBHex); } catch {} d.classList.remove('away');
+  });
+}
+function pickFile(accept, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.hidden = true; document.body.append(i); i.onchange = () => { if (i.files[0]) cb(i.files[0]); i.remove(); }; i.oncancel = () => i.remove(); i.click(); }
+
+function chatView(id) {
+  id = String(id);
+  const V = `/api/videos/${id}/chat`, mem = memory(id), head = me.role === 'head';
+  let el, d = { msgs: [], finals: [], with: [], seen: 0 }, sig = '', late = false, pinAt = 0, opened = false;
+  const get = x => d.msgs.find(m => m.id === Number(x));
+  const isFinal = m => d.finals.some(f => f.chat_id === m.id);
+  const short = m => m.kind ? `${m.kind}: ${m.text}${m.type === 'color' && m.text !== m.url ? ` ${m.url}` : ''}` : m.text;
+  // Links open; a hex code in a message gets its colour beside it.
+  const words = t => esc(t).replace(/https?:\/\/[^\s<]+|(?<![\w&/])#[0-9a-f]{6}(?!\w)/gi, x => x[0] === '#' ? `<button type="button" class="hex" data-hex="${x.toUpperCase()}"><i style="background:${x}"></i>${x}</button>` : `<a href="${x}" target="_blank" rel="noopener noreferrer">${x}</a>`);
+  const tag = k => `<span class="kind" style="--c:${KIND[k]}">${k}</span>`;
+  const quote = (to, el = 'button') => { if (to === null || to === undefined) return ''; const m = get(to); return m ? `<${el} class="quote" ${el === 'button' ? `type="button" data-find="${m.id}"` : ''}><b>${esc(m.user_id === me.id ? 'You' : m.name)}</b><span>${esc(short(m))}</span></${el}>` : '<div class="quote"><span>Deleted message</span></div>'; };
+  const time = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const dayOf = t => { const x = new Date(t).toLocaleDateString('en-CA'); return x === today() ? 'Today' : x === new Date(Date.now() - 864e5).toLocaleDateString('en-CA') ? 'Yesterday' : dayText(t); };
+
+  function message(m, many) {
+    const mine = m.user_id === me.id, emo = m.marks.map(k => EMOJI[k]).join(''), st = isFinal(m) ? 'chosen' : m.state;
+    const more = `<button type="button" class="dots" data-more aria-label="Options for ${esc(m.text.slice(0, 60))}">${svg('dots')}</button>`;
+    const act = !head || !m.kind ? '' : st === 'wait' ? '<div class="answer"><button type="button" class="yes" data-mark="yes">👍 Approve</button><button type="button" class="no" data-mark="no">👎 Disapprove</button></div>' : st === 'approved' ? '<div class="answer"><button type="button" class="fin" data-final>Make final</button></div>' : '';
+    return `<div class="m ${mine ? 'me' : ''} ${emo ? 'has' : ''}" data-id="${m.id}">${many && !mine ? `<b class="who2">${esc(m.name)}</b>` : ''}${m.kind
+      ? `<div class="file s-${st}">${quote(m.reply_to)}<div class="fh">${tag(m.kind)}<span class="ans s-${st}">${ANSWER[st]}</span>${more}</div>${body('chat', m)}${m.text === m.url ? '' : `<div class="name">${esc(m.text)}</div>`}${act}</div>`
+      : `<div class="bub">${quote(m.reply_to)}${words(m.text)}</div>${more}`}
+      <time>${m.pin ? svg('pin') : ''}${time(m.at)}</time>${emo ? `<button type="button" class="emo" data-more aria-label="Change emoji">${emo}</button>` : ''}</div>`;
+  }
+  const waiting = p => `<div class="m me sent" data-cid="${p.cid}">${p.type === 'text' ? `<div class="bub">${quote(p.to)}${esc(p.text)}</div>` : `<div class="file">${quote(p.to)}<div class="fh">${tag(p.kind)}</div>${p.type === 'color' ? shade(p.url) : ''}<div class="name">${esc(p.text)}</div>${p.file && !p.fail ? `<div class="bar"><i style="width:${p.part * 100}%"></i></div>` : ''}</div>`}
+    <time>${p.fail ? 'Not sent' : 'Sending'}</time>${p.fail ? '<div class="answer"><button type="button" data-again>Try again</button><button type="button" data-drop>Remove</button></div>' : ''}</div>`;
+
+  function draw(down) {
+    if (!el?.isConnected) return;
+    if (gesture?.on) { late = true; return; } late = false;
+    const log = $('.log', el), low = log.scrollHeight - log.scrollTop - log.clientHeight < 90, was = log.scrollTop, many = new Set(d.msgs.filter(m => m.user_id !== me.id).map(m => m.user_id)).size > 1;
+    let day = ''; const wait = mem.pending.filter(p => !d.msgs.some(m => m.cid === p.cid));
+    log.innerHTML = d.msgs.map(m => { const x = dayOf(m.at), line = x === day ? '' : `<span class="day">${x}</span>`; day = x; return line + message(m, many); }).join('') + wait.map(waiting).join('') || '<p class="none">No messages yet</p>';
+    const pins = d.msgs.filter(m => m.pin), p = $('.pins', el); p.hidden = !pins.length;
+    if (pins.length) { const i = pinAt % pins.length; p.innerHTML = `${svg('pin')}<span>${esc(short(pins[i]))}</span>${pins.length > 1 ? `<em>${i + 1} / ${pins.length}</em>` : ''}`; }
+    drawReply(); drawWho(); drawPlayer();
+    log.scrollTop = down || low || !opened ? log.scrollHeight : was; if (d.msgs.length) opened = true; // last, when everything above has its size
+  }
+  function drawReply() { const r = $('.replying', el), m = mem.to && get(mem.to); if (!m) mem.to = null; r.hidden = !m; r.innerHTML = m ? `${quote(m.id, 'div')}<button type="button" class="dots" data-noreply aria-label="Cancel reply">${svg('x')}</button>` : ''; }
+  function drawWho() {
+    if (!el?.isConnected) return;
+    const on = d.with.filter(u => online.has(u.id)), last = Math.max(0, ...d.with.map(u => u.at || 0));
+    $('.bar2 b', el).textContent = wide.matches ? d.with.map(u => u.name).join(', ') || 'Chat' : d.title || '';
+    $('.bar2 .t span', el).innerHTML = !d.with.length ? '' : on.length ? `<i class="dot"></i>${wide.matches ? 'Online' : `${esc(on.map(u => u.name).join(', '))} online`}` : wide.matches ? last ? `Last seen ${ago(last)}` : 'Not online' : esc(d.with.map(u => u.name).join(', '));
+  }
+  async function load() {
+    const x = await api('GET', V); d = x;
+    const s = JSON.stringify([x.msgs, x.finals]); if (s !== sig) { sig = s; draw(); } else drawWho();
+    const last = d.msgs.at(-1)?.at || 0;
+    if ((last > d.seen || d.told) && el?.isConnected && !document.hidden) { d.seen = last; api('POST', `${V}/seen`, { at: last }).then(ping, () => {}); }
+  }
+  // Shows the change at once, then tells the server.
+  async function change(now, call) { now?.(); sig = ''; draw(); try { await call(); } catch (e) { toast(e.message, true); } sig = ''; await load().catch(() => {}); }
+  const mark = (m, k) => change(() => {
+    const on = m.mine === k ? undefined : k; m.marks = [...new Set([...m.marks.filter(x => x !== m.mine), ...on ? [on] : []])]; m.mine = on;
+    if (head && m.kind) { m.state = { yes: 'approved', no: 'denied' }[on] || 'wait'; if (on !== 'yes') d.finals = d.finals.filter(f => f.chat_id !== m.id); }
+  }, () => api('POST', `/api/chat/${m.id}/mark`, { mark: m.mine || null }));
+  const final = m => change(() => { d.finals = [...d.finals.filter(f => f.kind !== m.kind || m.kind === COLOUR), { ...m, chat_id: m.id }]; toast(`${m.kind} is final`); }, () => api('POST', `/api/chat/${m.id}/final`, {}));
+  const reply = m => { mem.to = m.id; drawReply(); $('textarea', el).focus(); };
+  const save = m => modal(`<h2>Save for other videos</h2><b class="name">${esc(m.text)}</b><label class="field">Note<input name="note" maxlength="300" placeholder="Good for calm videos" value="${esc(m.saved)}"></label>${foot('Save')}`, async f => { await api('POST', `/api/chat/${m.id}/save`, f); toast('Saved'); });
+  function options(m, at) {
+    if (!m) return;
+    const file = ['music', 'image'].includes(m.type);
+    menu(at, m.text, [
+      { icon: 'reply', text: 'Reply', go: () => reply(m) },
+      ...file ? [{ icon: 'down', text: 'Download', go: () => getFile('chat', m) }] : [{ icon: 'copy', text: m.type === 'color' ? 'Copy hex code' : m.kind ? 'Copy link' : 'Copy text', go: () => copy(m.kind ? m.url : m.text) }],
+      { icon: 'pin', text: m.pin ? 'Unpin' : 'Pin', go: () => change(() => { m.pin = !m.pin; }, () => api('POST', `/api/chat/${m.id}/pin`, { pin: m.pin })) },
+      ...head && m.state === 'approved' && !isFinal(m) ? [{ icon: 'star', text: 'Make final', go: () => final(m) }] : [],
+      ...m.kind ? [{ icon: 'save', text: m.saved === undefined ? 'Save for other videos' : 'Change saved note', go: () => save(m) }] : [],
+      ...head || m.user_id === me.id ? [{ icon: 'bin', text: 'Delete permanently', bad: true, go: () => confirmBox('Delete permanently?', 'Delete', async () => { await api('DELETE', `/api/chat/${m.id}`); if (song.startsWith(`/api/file/chat/${m.id}?`)) stopSong(); toast('Deleted'); }) }] : [],
+    ], [['yes', 'Approved'], ['no', 'Disapproved']].map(([k, t]) => ({ emoji: EMOJI[k], text: m.mine === k ? 'Remove' : t, on: m.mine === k, cls: k, go: () => mark(m, k) })));
+  }
+  function board() {
+    const slot = k => {
+      const fs = d.finals.filter(x => x.kind === k), l = d.msgs.filter(m => m.kind === k && !isFinal(m)), n = s => l.filter(m => m.state === s).length;
+      const also = [[n('approved'), 'approved'], [n('wait'), 'waiting'], [n('denied'), 'disapproved']].filter(x => x[0]).map(x => x.join(' ')).join(', ');
+      const one = f => `<div class="pickd"><div class="choice">${esc(f.text)}</div>${['music', 'image'].includes(f.type) ? `<button type="button" class="dots" data-get="${f.id}" aria-label="Download ${esc(f.text)}">${svg('down')}</button>` : ''}${head ? `<button type="button" class="dots" data-off="${f.id}" aria-label="Remove final ${esc(f.text)}">${svg('x')}</button>` : ''}</div>${body('final', f)}`;
+      return `<div class="slot ${fs.length ? 'done' : ''}"><div class="fh">${tag(k)}${fs.length ? '<span class="ans s-chosen">Final</span>' : ''}</div>${fs.map(one).join('') || '<div class="choice no">Not decided</div>'}${also ? `<div class="also">${also}</div>` : ''}</div>`;
+    };
+    const b = modal(`<div class="top"><h2 style="flex:1">Dashboard</h2><button type="button" class="dots" data-close aria-label="Close">${svg('x')}</button></div><div class="board">${Object.keys(KIND).map(slot).join('')}</div>`, () => {});
+    drawPlayer();
+    b.addEventListener('click', async e => {
+      const g = e.target.closest('[data-get]'), o = e.target.closest('[data-off]');
+      if (g) getFile('final', d.finals.find(f => f.id === Number(g.dataset.get)));
+      if (o && await act(o, () => api('DELETE', `/api/final/${o.dataset.off}`))) { b.close(); await load(); board(); }
+    });
+  }
+  const send = p => { p.to = mem.to; mem.to = null; post(id, p); };
+  const add = file => draftFile(file).then(p => askKind(p, send), e => toast(e.message, true));
+  async function fromSaved() {
+    const list = await api('GET', '/api/saved').catch(e => { toast(e.message, true); }); if (!list) return;
+    if (!list.length) return toast('Nothing saved yet');
+    const b = modal(`<div class="top"><h2 style="flex:1">From saved</h2><button type="button" class="dots" data-close aria-label="Close">${svg('x')}</button></div><div class="fromsaved">${list.map((s, i) => `<button type="button" data-i="${i}">${svg(s.type)}<span><b>${esc(s.text)}</b>${s.note ? `<small>${esc(s.note)}</small>` : ''}</span></button>`).join('')}</div>`, () => {});
+    b.addEventListener('click', e => { const x = e.target.closest('[data-i]'); if (x) { const s = list[x.dataset.i]; b.close(); send({ type: s.type, kind: s.kind, text: s.text, url: s.url, saved: s.id }); } });
+  }
+  const addMenu = from => menu(from, 'Add', [
+    { icon: 'music', text: 'Music file', go: () => pickFile(`audio/*,${SOUND}`, add) }, { icon: 'image', text: 'Image', go: () => pickFile('image/jpeg,image/png,image/webp,image/gif', add) },
+    { icon: 'link', text: 'Link', go: () => askKind({ type: 'link', text: '' }, send, 'Add a link') }, { icon: 'color', text: 'Colour', go: () => askColour(send) }, { icon: 'save', text: 'From saved', go: fromSaved }]);
+  const chatMenu = from => menu(from, 'Chat', [{ icon: 'save', text: 'Saved', go: () => { location.hash = '#/saved'; } },
+    ...head ? [{ icon: 'bin', text: 'Delete chat', bad: true, go: () => confirmBox('Delete this chat forever? Final choices and saved items stay.', 'Delete chat', async () => { await api('DELETE', V); mem.to = null; stopSong(); toast('Chat deleted'); }) }] : []]);
+
+  function mount(into) {
+    el = into; el.classList.add('chat'); chat = view; sig = ''; opened = false;
+    el.innerHTML = `<header class="bar2"><a class="dots up2" href="#/v/${id}" aria-label="Back to the project">${svg('back')}</a><div class="t"><b></b><span></span></div><button type="button" class="btn light" data-board>Dashboard</button><button type="button" class="dots" data-chat aria-label="Chat options">${svg('dots')}</button></header>
+      <button type="button" class="pins" hidden></button><div class="log" aria-live="polite"></div><div class="replying" hidden></div>
+      <form class="write"><button type="button" class="plus" aria-label="Add a file or link">${svg('plus')}</button><textarea rows="1" maxlength="4000" placeholder="Message" aria-label="Message" enterkeyhint="send"></textarea><button class="go" aria-label="Send">${svg('send')}</button></form>`;
+    const ta = $('textarea', el), form = $('form', el); ta.value = mem.draft;
+    ta.oninput = () => { mem.draft = ta.value; };
+    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };
+    ta.onpaste = e => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); add(f); } };
+    $('.go', el).onmousedown = e => e.preventDefault(); // keeps the keyboard open
+    form.onsubmit = e => {
+      e.preventDefault(); const text = ta.value.trim(); if (!text) return;
+      ta.value = mem.draft = ''; LINK.test(text) ? askKind(draftLink(text), send) : send({ type: 'text', text });
+    };
+    $('.plus', el).onclick = e => addMenu(e.currentTarget);
+    el.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return; const box = b.closest('.m'), m = box && get(box.dataset.id), p = box && mem.pending.find(x => x.cid === box.dataset.cid);
+      if (b.matches('[data-board]')) board(); else if (b.matches('[data-chat]')) chatMenu(b); else if (b.matches('[data-noreply]')) { mem.to = null; drawReply(); }
+      else if (b.matches('.pins')) { const l = d.msgs.filter(x => x.pin), x = l[pinAt % l.length]; pinAt = (pinAt + 1) % l.length; draw(); find(x.id); }
+      else if (b.dataset.find) find(b.dataset.find); else if (b.matches('[data-more]')) options(m, b); else if (b.dataset.mark) mark(m, b.dataset.mark); else if (b.matches('[data-final]')) final(m);
+      else if (b.matches('[data-again]')) post(id, p); else if (b.matches('[data-drop]')) { mem.pending = mem.pending.filter(x => x !== p); draw(); }
+    };
+    draw();
+  }
+  function find(x) { const m = $(`.m[data-id="${x}"]`, el), log = $('.log', el); if (!m) return; log.scrollTop = m.offsetTop - log.offsetTop - 50; m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash'); }
+  const view = { id, mount, load, draw, drawWho, settle() { if (late) draw(); }, menuFor: (box, at) => options(get(box.dataset.id), at), replyTo: box => { const m = get(box.dataset.id); if (m) reply(m); }, leave() { if (chat === view) chat = null; stopSong(); el = null; } };
+  return view;
+}
+/* a finger: swipe right to reply, hold for the menu. A mouse: right click for the menu */
+let gesture = null, held = 0;
+document.addEventListener('pointerdown', e => {
+  const box = e.target.closest?.('.m[data-id]'); if (!box || !chat || e.button || e.pointerType === 'mouse') return;
+  const g = gesture = { box, x: e.clientX, y: e.clientY, id: e.pointerId, d: 0 };
+  g.t = setTimeout(() => { if (gesture !== g) return; gesture = null; held = Date.now(); navigator.vibrate?.(12); chat?.menuFor(box, { x: g.x, y: g.y }); }, 450);
+});
+document.addEventListener('pointermove', e => {
+  const g = gesture; if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y;
+  if (!g.on) { if (Math.hypot(dx, dy) < 9) return; clearTimeout(g.t); if (dx < Math.abs(dy)) { gesture = null; return; } g.on = true; g.box.classList.add('drag'); }
+  g.d = Math.max(0, Math.min(80, dx)); g.box.style.transform = `translateX(${g.d}px)`; g.box.style.setProperty('--s', Math.min(1, g.d / 56));
+});
+for (const k of ['pointerup', 'pointercancel']) document.addEventListener(k, () => {
+  if (held) held = Date.now(); const g = gesture; if (!g) return; gesture = null; clearTimeout(g.t); if (!g.on) return;
+  held = Date.now(); g.box.classList.remove('drag'); g.box.style.transform = ''; g.box.style.removeProperty('--s');
+  if (k === 'pointerup' && g.d >= 56) chat?.replyTo(g.box); chat?.settle();
+});
+document.addEventListener('contextmenu', e => {
+  const box = e.target.closest?.('.m[data-id]'); if (!box || !chat) return; e.preventDefault();
+  if ($('dialog[open]')) return; if (gesture) { clearTimeout(gesture.t); gesture = null; held = Date.now(); } chat.menuFor(box, { x: e.clientX, y: e.clientY });
+});
+// Lifting the finger after a hold or a swipe is not a tap.
+document.addEventListener('click', e => { if (held && Date.now() - held < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+function chatPage(id) { // phones: the chat fills the screen
+  const view = chatView(id), vv = window.visualViewport, root = document.documentElement;
+  const fit = () => { root.style.setProperty('--vh', `${vv.height}px`); root.style.setProperty('--vt', `${vv.offsetTop}px`); };
+  return {
+    id, async load() {
+      if (!$('#chatpage')) { $('#main').innerHTML = '<div id="chatpage"></div>'; document.body.classList.add('inchat'); fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); view.mount($('#chatpage')); }
+      await view.load();
+    },
+    leave() { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); document.body.classList.remove('inchat'); view.leave(); },
+  };
+}
+
+/* ---------- saved: files and links that can help another video ---------- */
+function savedPage() {
+  let list = [], kind = '';
+  const card = s => `<article class="keep"><div class="fh"><span class="kind" style="--c:${KIND[s.kind]}">${s.kind}</span>${dots(`Options for ${s.text}`, `data-sm="${s.id}"`)}</div>${s.note ? `<p>${esc(s.note)}</p>` : ''}${body('saved', s)}<div class="name">${esc(s.text)}</div><div class="from">${esc(s.name)}, from ${esc(s.project)}</div></article>`;
+  const draw = () => { $('#keeps').innerHTML = list.filter(s => !kind || s.kind === kind).map(card).join('') || `<div class="empty">${kind ? `No ${kind.toLowerCase()} saved` : 'Nothing saved yet'}</div>`; drawPlayer(); };
+  let sig = '';
+  return { async load() {
+    list = await api('GET', '/api/saved');
+    if (!$('#keeps')) {
+      $('#main').innerHTML = (me.role === 'head' ? upTo : '') + top_('Saved') + `<div id="kinds">${choose('', 'kind', Object.keys(KIND), kind, { first: 'All' })}</div><div id="keeps"></div>`;
+      $('#kinds').onchange = e => { kind = e.target.value; draw(); }; sig = '';
+      $('#keeps').onclick = e => { const b = e.target.closest('[data-sm]'), s = b && list.find(x => x.id === Number(b.dataset.sm)); if (!s) return;
+        menu(b, s.text, [{ icon: 'pen', text: 'Change note', go: () => modal(`<h2>Change note</h2><label class="field">Note<input name="note" maxlength="300" value="${esc(s.note)}"></label>${foot('Save')}`, async f => { await api('PATCH', `/api/saved/${s.id}`, f); toast('Saved'); }) },
+          ['link', 'color'].includes(s.type) ? { icon: 'copy', text: s.type === 'link' ? 'Copy link' : 'Copy hex code', go: () => copy(s.url) } : { icon: 'down', text: 'Download', go: () => getFile('saved', s) },
+          ...me.role === 'head' || s.user_id === me.id ? [{ icon: 'bin', text: 'Remove', bad: true, go: () => confirmBox(`Remove "${s.text}" from Saved?`, 'Remove', async () => { await api('DELETE', `/api/saved/${s.id}`); toast('Removed'); }) }] : []]); };
+    }
+    const s = JSON.stringify(list); if (s !== sig) { sig = s; draw(); }
+  }, leave: stopSong };
+}
+
+/* ---------- shared from another app on the phone (sw.js keeps it until it is sent) ---------- */
+async function takeShared() {
+  if (!window.caches) return null;
+  const c = await caches.open('shared'), info = await c.match('/shared/info'); if (!info) return null;
+  const { title, text, url, name, type } = await info.json();
+  if (name) { const f = await c.match('/shared/file'); if (f) return { file: new File([await f.blob()], name, { type }) }; }
+  const all = [url, text, title].filter(Boolean).join(' '), link = LINK.exec(all)?.[0];
+  return link ? { type: 'link', url: link, text: (title || text || '').replace(link, '').trim() } : all.trim() ? { type: 'text', text: [...new Set([title, text])].filter(Boolean).join(' ') } : null;
+}
+function sharePage() {
+  let list = [], p = null, words = '';
+  const draw = () => { $('#to').innerHTML = `<div class="rows">${list.filter(v => v.title.toLowerCase().includes(words)).map(v => `<button type="button" class="row" data-to="${v.id}">${thumb(v)}<div><div class="t">${esc(v.title)}</div>${meta(v)}</div><span class="end">${svg('next')}</span></button>`).join('')}</div>`; };
+  return { async load() {
+    if ($('#to')) return;
+    p = await takeShared(); list = (await api('GET', '/api/videos')).sort((a, b) => finished(a) - finished(b) || b.updated_at - a.updated_at);
+    if (!p || !list.length) { $('#main').innerHTML = `<div class="empty"><p>${p ? 'No projects yet' : 'Nothing was shared'}</p><a class="btn" href="#/">Projects</a></div>`; return; }
+    $('#main').innerHTML = top_('Send to') + `<div class="shared">${svg(p.file ? typeOf(p.file) || 'film' : p.type === 'link' ? 'link' : 'review')}<span>${esc(p.file?.name || p.text || host(p.url))}</span></div><div class="filters one"><input type="search" placeholder="Search" aria-label="Search projects"></div><div id="to"></div>`;
+    $('.filters input').oninput = e => { words = e.target.value.trim().toLowerCase(); draw(); }; draw();
+    $('#to').onclick = async e => {
+      const b = e.target.closest('[data-to]'); if (!b) return; const id = b.dataset.to;
+      const send = async x => { caches.delete('shared'); post(id, x); location.hash = `#/v/${id}/chat`; };
+      if (p.type === 'text') return send(p);
+      try { askKind(p.file ? await draftFile(p.file) : p, send); } catch (x) { toast(x.message, true); }
+    };
+  } };
+}
+
+/* ---------- who has the app open ---------- */
+let online = new Set();
+function drawOnline() {
+  $$('.people b').forEach(b => { b.textContent = online.size; }); $$('.people').forEach(b => b.setAttribute('aria-label', `${online.size} online`));
+  chat?.drawWho();
+}
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-people]')) return;
+  const list = await api('GET', '/api/people').catch(x => { toast(x.message, true); }); if (!list) return;
+  modal(`<div class="top"><h2 style="flex:1">People</h2><button type="button" class="dots" data-close aria-label="Close">${svg('x')}</button></div><div class="team">${list.map(u => `<div><span class="ava">${face(u.name, u.id, u.role)}${u.on ? '<i class="dot"></i>' : ''}</span><div><b>${esc(u.name)}${u.id === me.id ? ' (you)' : ''}</b><span>${ROLE_NAME[u.role]}</span></div><em class="${u.on ? 'on' : ''}">${u.on ? 'Online' : u.at ? `Last seen ${ago(u.at)}` : ''}</em></div>`).join('')}</div>`, () => {});
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && me && !cfg.cloud) fetch('/api/away', { method: 'POST', headers: { 'x-ctrl': '1' }, body: '{}', keepalive: true }).catch(() => {}); });
 
 /* ---------- start ---------- */
 async function start() {
